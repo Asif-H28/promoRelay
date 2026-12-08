@@ -1,17 +1,21 @@
 # Render Blueprint: one free web service runs the API, the webhooks, the send loop and the React app.
 # Render → New → Blueprint → pick this repo. You'll be asked for the values marked sync: false.
+# The app lives in promorelay/, so builds and the start command run there (rootDir).
 services:
   - type: web
     name: promorelay
     runtime: node
     plan: free
     region: singapore # closest Render region to India
+    rootDir: promorelay
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /healthz
     envVars:
       - key: NODE_ENV
         value: production
+      - key: NODE_VERSION
+        value: "24"
       - key: MONGODB_URI
         sync: false
       - key: APP_PASSWORD

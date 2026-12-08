@@ -13,8 +13,8 @@ One Node service does everything: the API, the Meta webhooks, the send loop and 
 promorelay/
 ├── client/   React 19 + Vite + Tailwind (built into client/dist, served by the server)
 ├── server/   Express 5 + Mongoose; src/services/dispatcher.ts is the send loop
-├── render.yaml
 └── IMPLEMENTATION_PLAN.md
+../render.yaml   Render Blueprint, at the repository root (rootDir: promorelay)
 ```
 
 ---
@@ -65,7 +65,7 @@ git branch -M main && git push -u origin main
 ```
 
 **c. App: Render (free web service)**
-1. On render.com, choose **New → Blueprint**, connect GitHub and pick the repo. Render reads `render.yaml`.
+1. On render.com, choose **New → Blueprint**, connect GitHub and pick the repo. Render reads `render.yaml` from the repository root; it must sit there, with `rootDir` pointing at the folder that holds this README.
 2. Fill in `MONGODB_URI`, `APP_PASSWORD`, `META_WABA_ID`, `META_PHONE_NUMBER_ID`, `META_ACCESS_TOKEN` and `META_APP_SECRET`. `SESSION_SECRET` and `META_WEBHOOK_VERIFY_TOKEN` are generated for you.
 3. Deploy. The first build takes a few minutes. Your app is then at `https://promorelay-xxxx.onrender.com`.
 4. Open the app and sign in. The dashboard should show your business name and number under **Sending number**. If it shows an error, the token or phone number ID is wrong.
