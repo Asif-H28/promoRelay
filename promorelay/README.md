@@ -98,6 +98,7 @@ git branch -M main && git push -u origin main
 | `DEFAULT_COUNTRY` | IN | Country assumed for numbers without a country code. |
 | `COST_PER_MARKETING_MESSAGE` / `CURRENCY` | (unset) / INR | Shows a cost estimate before launch. Check Meta's current rate card. |
 | `META_GRAPH_VERSION` | v25.0 | Graph API version. |
+| `BUSINESS_NAME` / `CONTACT_EMAIL` | PromoRelay / (unset) | Shown on the public privacy policy at `/privacy`. Use `https://<your-app>.onrender.com/privacy` as the Meta app's **Privacy policy URL**. |
 
 ## 6. When something goes wrong
 

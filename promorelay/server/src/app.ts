@@ -11,6 +11,7 @@ import { authRouter } from './routes/auth.js';
 import { campaignsRouter } from './routes/campaigns.js';
 import { contactsRouter } from './routes/contacts.js';
 import { overviewRouter } from './routes/overview.js';
+import { privacyPage } from './routes/privacy.js';
 import { templatesRouter } from './routes/templates.js';
 import { webhookRouter } from './routes/webhooks.js';
 import { FileParseError } from './services/fileParser.js';
@@ -55,6 +56,9 @@ export function createApp() {
   app.get('/healthz', (_req, res) => {
     res.json({ ok: true });
   });
+
+  // Public: Meta needs a privacy policy URL before the app can be published.
+  app.get('/privacy', privacyPage);
 
   app.use('/webhooks/whatsapp', webhookRouter);
 

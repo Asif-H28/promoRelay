@@ -55,6 +55,11 @@ export const env = {
   defaultCountry: optional('DEFAULT_COUNTRY', 'IN').toUpperCase() as CountryCode,
   costPerMessage: costRaw && Number.isFinite(Number(costRaw)) ? Number(costRaw) : null,
   currency: optional('CURRENCY', 'INR'),
+  // Shown on the public /privacy page (Meta requires a privacy policy URL to publish the app).
+  business: {
+    name: optional('BUSINESS_NAME', 'PromoRelay'),
+    contactEmail: process.env.CONTACT_EMAIL?.trim() || null,
+  },
 };
 
 if (missing.length) {
