@@ -1,8 +1,8 @@
-import { Schema, model } from 'mongoose';
+import { Schema, model, type Types } from 'mongoose';
 
 /** Raw webhook payloads, kept 14 days for debugging. */
 const webhookEventSchema = new Schema(
-  { payload: Schema.Types.Mixed },
+  { orgId: { type: Schema.Types.ObjectId, ref: 'Organization' }, payload: Schema.Types.Mixed },
   { timestamps: { createdAt: true, updatedAt: false } },
 );
 webhookEventSchema.index({ createdAt: 1 }, { expireAfterSeconds: 14 * 24 * 60 * 60 });
@@ -14,6 +14,7 @@ export const WebhookEvent = model('WebhookEvent', webhookEventSchema);
  * Such updates wait here and are applied once the id is stored (kept 2 days).
  */
 export interface OrphanStatusDoc {
+  orgId?: Types.ObjectId;
   wamid: string;
   status: 'sent' | 'delivered' | 'read' | 'failed';
   timestamp: Date;
@@ -30,6 +31,7 @@ export interface MetaStatusError {
 
 const orphanStatusSchema = new Schema<OrphanStatusDoc>(
   {
+    orgId: { type: Schema.Types.ObjectId, ref: 'Organization' },
     wamid: { type: String, required: true, index: true },
     status: { type: String, required: true },
     timestamp: { type: Date, required: true },

@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import type { CountryCode } from 'libphonenumber-js';
@@ -33,31 +34,51 @@ function positiveNumber(name: string, fallback: number): number {
 }
 
 const costRaw = process.env.COST_PER_MARKETING_MESSAGE?.trim();
+const sessionSecret = required('SESSION_SECRET');
+
+/**
+ * META_WABA_ID, META_PHONE_NUMBER_ID, META_ACCESS_TOKEN and META_APP_SECRET are optional.
+ * When the database has no organizations yet, they create the first one (existing installs
+ * become organization #1). After that, organizations are managed in the app.
+ */
+function bootstrapConnection() {
+  const names = ['META_WABA_ID', 'META_PHONE_NUMBER_ID', 'META_ACCESS_TOKEN', 'META_APP_SECRET'] as const;
+  const values = names.map((n) => process.env[n]?.trim() ?? '');
+  if (values.every((v) => !v)) return null;
+  if (values.some((v) => !v)) {
+    console.warn(`Ignoring the META_* settings: ${names.filter((_, i) => !values[i]).join(', ')} missing. Add organizations in the app instead.`);
+    return null;
+  }
+  const [wabaId, phoneNumberId, accessToken, appSecret] = values;
+  return { wabaId, phoneNumberId, accessToken, appSecret };
+}
 
 export const env = {
   isProduction: process.env.NODE_ENV === 'production',
   port: positiveNumber('PORT', 5000),
   mongoUri: required('MONGODB_URI'),
   appPassword: required('APP_PASSWORD'),
-  sessionSecret: required('SESSION_SECRET'),
+  sessionSecret,
   meta: {
     // Overridable only so tests can point at a fake Graph API.
     apiBaseUrl: optional('META_API_BASE_URL', 'https://graph.facebook.com').replace(/\/+$/, ''),
     graphVersion: optional('META_GRAPH_VERSION', 'v25.0'),
-    wabaId: required('META_WABA_ID'),
-    phoneNumberId: required('META_PHONE_NUMBER_ID'),
-    accessToken: required('META_ACCESS_TOKEN'),
-    appSecret: required('META_APP_SECRET'),
-    webhookVerifyToken: required('META_WEBHOOK_VERIFY_TOKEN'),
+    /** One verify token for the shared webhook address; every organization's Meta app uses it. */
+    webhookVerifyToken: optional(
+      'META_WEBHOOK_VERIFY_TOKEN',
+      createHmac('sha256', sessionSecret || 'unset').update('webhook-verify-token').digest('hex').slice(0, 32),
+    ),
+    bootstrap: bootstrapConnection(),
   },
+  /** Default daily limit for new organizations; each organization can change its own. */
   dailyRecipientCap: Math.floor(positiveNumber('DAILY_UNIQUE_RECIPIENT_CAP', 250)),
   maxMessagesPerSecond: Math.min(Math.floor(positiveNumber('MAX_MESSAGES_PER_SECOND', 20)), 80),
   defaultCountry: optional('DEFAULT_COUNTRY', 'IN').toUpperCase() as CountryCode,
   costPerMessage: costRaw && Number.isFinite(Number(costRaw)) ? Number(costRaw) : null,
   currency: optional('CURRENCY', 'INR'),
-  // Shown on the public /privacy page (Meta requires a privacy policy URL to publish the app).
+  // Copied into the first organization's privacy page details (Meta needs a privacy policy URL to publish an app).
   business: {
-    name: optional('BUSINESS_NAME', 'PromoRelay'),
+    name: process.env.BUSINESS_NAME?.trim() || null,
     contactEmail: process.env.CONTACT_EMAIL?.trim() || null,
   },
 };

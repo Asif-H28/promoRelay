@@ -1,4 +1,4 @@
-import { env } from '../config/env.js';
+import type { Types } from 'mongoose';
 import { CampaignMessage } from '../models/CampaignMessage.js';
 
 export interface DailyUsage {
@@ -12,18 +12,18 @@ export interface DailyUsage {
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
- * Unique people messaged in the last 24 hours, counted from this app's sends.
+ * Unique people one organization's number messaged in the last 24 hours, counted from this app's sends.
  * Meta enforces its own limit too; messages sent from other tools aren't counted here.
  */
-export async function getDailyUsage(): Promise<DailyUsage> {
+export async function getDailyUsage(org: { id: Types.ObjectId; dailyCap: number }): Promise<DailyUsage> {
   const since = new Date(Date.now() - DAY_MS);
   const [row] = await CampaignMessage.aggregate<{ count: number; oldest: Date }>([
-    { $match: { acceptedAt: { $gte: since } } },
+    { $match: { orgId: org.id, acceptedAt: { $gte: since } } },
     { $group: { _id: '$phone', first: { $min: '$acceptedAt' } } },
     { $group: { _id: null, count: { $sum: 1 }, oldest: { $min: '$first' } } },
   ]);
   const used = row?.count ?? 0;
-  const cap = env.dailyRecipientCap;
+  const cap = org.dailyCap;
   return {
     cap,
     used,

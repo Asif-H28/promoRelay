@@ -29,6 +29,8 @@ export type SkipCategory = (typeof SKIP_CATEGORIES)[number];
 
 export interface CampaignMessageDoc {
   _id: Types.ObjectId;
+  /** Copied from the campaign so the daily limit can be counted per number without a join. */
+  orgId: Types.ObjectId;
   campaignId: Types.ObjectId;
   rowNumber: number;
   phone: string;
@@ -54,6 +56,7 @@ export interface CampaignMessageDoc {
 
 const messageSchema = new Schema<CampaignMessageDoc>(
   {
+    orgId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true },
     campaignId: { type: Schema.Types.ObjectId, ref: 'Campaign', required: true },
     rowNumber: { type: Number, required: true },
     phone: { type: String, required: true },
@@ -80,7 +83,7 @@ const messageSchema = new Schema<CampaignMessageDoc>(
 // Dispatcher: next queued rows of a campaign, in file order. Also serves the status filter in the UI.
 messageSchema.index({ campaignId: 1, status: 1, rowNumber: 1 });
 messageSchema.index({ campaignId: 1, rowNumber: 1 });
-// Daily limit: unique recipients accepted in the last 24 hours.
-messageSchema.index({ acceptedAt: 1 });
+// Daily limit: unique recipients each organization's number reached in the last 24 hours.
+messageSchema.index({ orgId: 1, acceptedAt: 1 });
 
 export const CampaignMessage = model<CampaignMessageDoc>('CampaignMessage', messageSchema);

@@ -3,6 +3,7 @@ import { useRef, useState, type DragEvent } from 'react';
 import { api, errorMessage } from '../../api/client';
 import type { Inspection } from '../../api/types';
 import { formatNumber } from '../../lib/format';
+import { useOrg } from '../../org';
 import { Alert, Badge, Button, Card, CardHeader, cx, Spinner } from '../ui';
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export function UploadStep({ file, inspection, onInspected, onNext }: Props) {
+  const scope = useOrg();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
 
@@ -21,7 +23,7 @@ export function UploadStep({ file, inspection, onInspected, onNext }: Props) {
       const form = new FormData();
       form.append('file', file);
       if (phoneColumn) form.append('phoneColumn', phoneColumn);
-      return api<Inspection>('/campaigns/inspect', { method: 'POST', form });
+      return api<Inspection>(scope.api('/campaigns/inspect'), { method: 'POST', form });
     },
     onSuccess: (data, vars) => onInspected(vars.file, data),
   });

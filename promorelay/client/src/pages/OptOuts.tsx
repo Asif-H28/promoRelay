@@ -4,6 +4,7 @@ import { api, errorMessage } from '../api/client';
 import type { ContactRow, Paged } from '../api/types';
 import { Alert, Badge, Button, Card, CardHeader, EmptyState, PageHeader, Pagination, Spinner } from '../components/ui';
 import { formatDateTime, formatNumber, formatPhone } from '../lib/format';
+import { useOrg } from '../org';
 
 const SOURCE_LABELS: Record<string, string> = {
   reply: 'Replied STOP',
@@ -12,6 +13,7 @@ const SOURCE_LABELS: Record<string, string> = {
 };
 
 export function OptOuts() {
+  const scope = useOrg();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
@@ -19,24 +21,24 @@ export function OptOuts() {
   const [confirmId, setConfirmId] = useState<string | null>(null);
 
   const list = useQuery({
-    queryKey: ['opt-outs', search, page],
-    queryFn: () => api<Paged<ContactRow>>(`/opt-outs?q=${encodeURIComponent(search)}&page=${page}`),
+    queryKey: scope.key('opt-outs', search, page),
+    queryFn: () => api<Paged<ContactRow>>(scope.api(`/opt-outs?q=${encodeURIComponent(search)}&page=${page}`)),
     placeholderData: keepPreviousData,
   });
 
   const add = useMutation({
-    mutationFn: () => api<{ added: number; invalid: string[] }>('/opt-outs', { method: 'POST', json: { numbers } }),
+    mutationFn: () => api<{ added: number; invalid: string[] }>(scope.api('/opt-outs'), { method: 'POST', json: { numbers } }),
     onSuccess: () => {
       setNumbers('');
-      queryClient.invalidateQueries({ queryKey: ['opt-outs'] });
+      queryClient.invalidateQueries({ queryKey: scope.key('opt-outs') });
     },
   });
 
   const remove = useMutation({
-    mutationFn: (id: string) => api(`/opt-outs/${id}`, { method: 'DELETE' }),
+    mutationFn: (id: string) => api(scope.api(`/opt-outs/${id}`), { method: 'DELETE' }),
     onSuccess: () => {
       setConfirmId(null);
-      queryClient.invalidateQueries({ queryKey: ['opt-outs'] });
+      queryClient.invalidateQueries({ queryKey: scope.key('opt-outs') });
     },
   });
 

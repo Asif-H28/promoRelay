@@ -18,6 +18,7 @@ import {
   Stat,
 } from '../components/ui';
 import { WhatsAppPreview } from '../components/WhatsAppPreview';
+import { useOrg } from '../org';
 import { formatDateTime, formatNumber, formatPhone, formatTime, percent } from '../lib/format';
 
 const FILTERS = [
@@ -46,30 +47,32 @@ function lastUpdate(m: MessageRow): string | undefined {
 
 export function CampaignDetail() {
   const { id } = useParams();
+  const scope = useOrg();
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<string>('all');
   const [page, setPage] = useState(1);
 
   const campaign = useQuery({
-    queryKey: ['campaign', id],
-    queryFn: () => api<Detail>(`/campaigns/${id}`),
+    queryKey: scope.key('campaign', id),
+    queryFn: () => api<Detail>(scope.api(`/campaigns/${id}`)),
     // Live while sending; statuses keep arriving for a while after, so keep refreshing slowly.
     refetchInterval: (q) => (q.state.data?.status === 'SENDING' ? 3_000 : 15_000),
   });
 
   const messages = useQuery({
-    queryKey: ['campaign-messages', id, filter, page],
-    queryFn: () => api<Paged<MessageRow>>(`/campaigns/${id}/messages?status=${filter}&page=${page}&limit=50`),
+    queryKey: scope.key('campaign-messages', id, filter, page),
+    queryFn: () => api<Paged<MessageRow>>(scope.api(`/campaigns/${id}/messages?status=${filter}&page=${page}&limit=50`)),
     refetchInterval: campaign.data?.status === 'SENDING' ? 3_000 : 15_000,
     placeholderData: (prev) => prev,
   });
 
   const action = useMutation({
-    mutationFn: (verb: 'pause' | 'resume' | 'cancel') => api(`/campaigns/${id}/${verb}`, { method: 'POST' }),
+    mutationFn: (verb: 'pause' | 'resume' | 'cancel') => api(scope.api(`/campaigns/${id}/${verb}`), { method: 'POST' }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['campaign', id] });
-      queryClient.invalidateQueries({ queryKey: ['campaign-messages', id] });
-      queryClient.invalidateQueries({ queryKey: ['overview'] });
+      queryClient.invalidateQueries({ queryKey: scope.key('campaign', id) });
+      queryClient.invalidateQueries({ queryKey: scope.key('campaign-messages', id) });
+      queryClient.invalidateQueries({ queryKey: scope.key('overview') });
+      queryClient.invalidateQueries({ queryKey: ['orgs'] });
     },
   });
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -92,7 +95,7 @@ export function CampaignDetail() {
   return (
     <>
       <div className="mb-6">
-        <Link to="/" className="text-sm text-slate-400 hover:text-slate-200">
+        <Link to={scope.to()} className="text-sm text-slate-400 hover:text-slate-200">
           ← Dashboard
         </Link>
         <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
@@ -138,7 +141,7 @@ export function CampaignDetail() {
                   Cancel campaign
                 </Button>
               ))}
-            <a href={`/api/campaigns/${id}/export`}>
+            <a href={`/api${scope.api(`/campaigns/${id}/export`)}`}>
               <Button variant="secondary">Download report</Button>
             </a>
           </div>

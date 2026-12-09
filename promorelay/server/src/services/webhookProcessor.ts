@@ -1,16 +1,16 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { env } from '../config/env.js';
 import { Campaign } from '../models/Campaign.js';
 import { InboundMessage } from '../models/InboundMessage.js';
 import { WebhookEvent, type MetaStatusError } from '../models/WebhookLog.js';
 import { markOptedIn, markOptedOut, rememberContact } from './contacts.js';
+import { orgsForWabaIds, type Org } from './orgs.js';
 import { applyStatus, parkStatus } from './statusUpdater.js';
 import { invalidateTemplateCache } from './whatsapp.js';
 
-/** Checks Meta's X-Hub-Signature-256 header against the raw request body. */
-export function verifySignature(rawBody: Buffer, header: string | undefined): boolean {
+/** Checks Meta's X-Hub-Signature-256 header against the raw request body, using one Meta app's secret. */
+export function signatureMatches(rawBody: Buffer, header: string | undefined, appSecret: string): boolean {
   if (!header) return false;
-  const expected = `sha256=${createHmac('sha256', env.meta.appSecret).update(rawBody).digest('hex')}`;
+  const expected = `sha256=${createHmac('sha256', appSecret).update(rawBody).digest('hex')}`;
   const a = Buffer.from(expected);
   const b = Buffer.from(header);
   return a.length === b.length && timingSafeEqual(a, b);
@@ -84,10 +84,11 @@ function toDate(unixSeconds: string | undefined): Date {
   return Number.isFinite(n) && n > 0 ? new Date(n * 1000) : new Date();
 }
 
-async function handleStatus(s: WaStatus): Promise<void> {
+async function handleStatus(org: Org, s: WaStatus): Promise<void> {
   if (typeof s?.id !== 'string' || !s.id) return;
   if (!['sent', 'delivered', 'read', 'failed'].includes(s.status)) return;
   const event = {
+    orgId: org.id,
     wamid: s.id,
     status: s.status as 'sent' | 'delivered' | 'read' | 'failed',
     timestamp: toDate(s.timestamp),
@@ -97,7 +98,7 @@ async function handleStatus(s: WaStatus): Promise<void> {
   if (result === 'unknown') await parkStatus(event);
 }
 
-async function handleInbound(m: WaMessage, contacts: WaContact[]): Promise<void> {
+async function handleInbound(org: Org, m: WaMessage, contacts: WaContact[]): Promise<void> {
   if (typeof m?.id !== 'string' || !m.id) return;
   const contact = contacts.find((c) => c.wa_id && c.wa_id === m.from) ?? contacts[0];
   const who = {
@@ -110,6 +111,7 @@ async function handleInbound(m: WaMessage, contacts: WaContact[]): Promise<void>
 
   try {
     await InboundMessage.create({
+      orgId: org.id,
       wamid: m.id,
       from: who.phone,
       bsuid: who.bsuid,
@@ -124,39 +126,72 @@ async function handleInbound(m: WaMessage, contacts: WaContact[]): Promise<void>
     throw err;
   }
 
-  if (action === 'opt_out') await markOptedOut(who, 'reply');
-  else if (action === 'opt_in') await markOptedIn(who);
-  else await rememberContact(who);
+  if (action === 'opt_out') await markOptedOut(org.id, who, 'reply');
+  else if (action === 'opt_in') await markOptedIn(org.id, who);
+  else await rememberContact(org.id, who);
 }
 
-async function handleTemplateStatus(value: Record<string, unknown>): Promise<void> {
-  invalidateTemplateCache();
+async function handleTemplateStatus(org: Org, value: Record<string, unknown>): Promise<void> {
+  invalidateTemplateCache(org.wabaId);
   const event = String(value.event ?? '');
   const name = value.message_template_name as string | undefined;
   if (!name || !['PAUSED', 'DISABLED', 'REJECTED', 'PENDING_DELETION'].includes(event)) return;
   const language = value.message_template_language as string | undefined;
   const reason = value.reason && value.reason !== 'NONE' ? ` (${value.reason})` : '';
   await Campaign.updateMany(
-    { status: 'SENDING', 'template.name': name, ...(language ? { 'template.language': language } : {}) },
+    { orgId: org.id, status: 'SENDING', 'template.name': name, ...(language ? { 'template.language': language } : {}) },
     { $set: { status: 'PAUSED', pauseReason: `Meta changed this template's status to ${event}${reason}.` } },
   );
 }
 
-/** Processes one webhook delivery. Safe to run twice for the same payload. */
-export async function processWebhook(payload: any): Promise<void> {
-  await WebhookEvent.create({ payload }).catch((err) => console.error('[webhook] could not log event', err));
+/** Processes one webhook delivery for organizations whose signature checked out. Safe to run twice. */
+async function processWebhook(payload: any, orgs: Org[]): Promise<void> {
+  const byWaba = new Map(orgs.map((o) => [o.wabaId, o]));
+  const entries: any[] = Array.isArray(payload?.entry) ? payload.entry : [];
+  const firstOrg = entries.map((e) => byWaba.get(String(e?.id))).find(Boolean);
+  await WebhookEvent.create({ orgId: firstOrg?.id, payload }).catch((err) => console.error('[webhook] could not log event', err));
   if (payload?.object !== 'whatsapp_business_account') return;
 
-  for (const entry of payload.entry ?? []) {
+  for (const entry of entries) {
+    // Each WhatsApp account's events are only trusted if its own Meta app signed them.
+    const org = byWaba.get(String(entry?.id));
+    if (!org) continue;
     for (const change of entry.changes ?? []) {
       const value = change.value ?? {};
       if (change.field === 'messages') {
-        for (const status of (value.statuses ?? []) as WaStatus[]) await handleStatus(status);
+        for (const status of (value.statuses ?? []) as WaStatus[]) await handleStatus(org, status);
         const contacts = (value.contacts ?? []) as WaContact[];
-        for (const message of (value.messages ?? []) as WaMessage[]) await handleInbound(message, contacts);
+        for (const message of (value.messages ?? []) as WaMessage[]) await handleInbound(org, message, contacts);
       } else if (change.field === 'message_template_status_update') {
-        await handleTemplateStatus(value);
+        await handleTemplateStatus(org, value);
       }
     }
   }
+}
+
+export type WebhookOutcome = 'processed' | 'unauthorized' | 'invalid';
+
+/**
+ * Every organization's Meta app posts to the same address. The WhatsApp account id in the
+ * payload says which organization it's for; that organization's app secret must match the signature.
+ */
+export async function receiveWebhook(raw: Buffer, signature: string | undefined): Promise<WebhookOutcome> {
+  let payload: any;
+  try {
+    payload = JSON.parse(raw.toString('utf8'));
+  } catch {
+    payload = undefined;
+  }
+  const entries: any[] = Array.isArray(payload?.entry) ? payload.entry : [];
+  const wabaIds = [...new Set(entries.map((e) => String(e?.id ?? '')).filter(Boolean))];
+
+  let candidates = wabaIds.length ? await orgsForWabaIds(wabaIds) : [];
+  // Unknown account (e.g. Meta's dashboard test events): accept it if any of our apps signed it.
+  if (!candidates.length) candidates = await orgsForWabaIds([]);
+  const verified = candidates.filter((o) => o.appSecret && signatureMatches(raw, signature, o.appSecret));
+  if (!verified.length) return 'unauthorized';
+  if (payload === undefined) return 'invalid';
+
+  await processWebhook(payload, verified);
+  return 'processed';
 }

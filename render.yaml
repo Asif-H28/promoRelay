@@ -20,10 +20,12 @@ services:
         sync: false
       - key: APP_PASSWORD
         sync: false
+      # Also encrypts the saved WhatsApp tokens: never change it once organizations exist.
       - key: SESSION_SECRET
         generateValue: true
       - key: META_GRAPH_VERSION
         value: v25.0
+      # Optional: the first organization, if set when there are none. Others are added in the app.
       - key: META_WABA_ID
         sync: false
       - key: META_PHONE_NUMBER_ID
@@ -32,7 +34,7 @@ services:
         sync: false
       - key: META_APP_SECRET
         sync: false
-      # Render generates this; copy it into Meta's webhook settings.
+      # Render generates this; every organization's Meta app uses it (shown on each organization's Settings page).
       - key: META_WEBHOOK_VERIFY_TOKEN
         generateValue: true
       - key: DAILY_UNIQUE_RECIPIENT_CAP

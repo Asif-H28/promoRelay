@@ -1,11 +1,11 @@
 import { badRequest } from '../lib/errors.js';
 import { isMediaHeader, type FieldMapping, type HeaderMediaInput, type Mapping, type TemplateInfo } from '../lib/template.js';
-import { getTemplates } from './whatsapp.js';
+import { getTemplates, type MetaConnection } from './whatsapp.js';
 
 /** Looks the template up fresh from Meta so a paused or rejected template can't be used. */
-export async function findSendableTemplate(templateId: unknown): Promise<TemplateInfo> {
+export async function findSendableTemplate(conn: MetaConnection, templateId: unknown): Promise<TemplateInfo> {
   if (typeof templateId !== 'string' || !templateId) throw badRequest('Choose a template.');
-  const templates = await getTemplates(true);
+  const templates = await getTemplates(conn, true);
   const template = templates.find((t) => t.id === templateId);
   if (!template) throw badRequest('That template no longer exists in your WhatsApp account.');
   if (!template.sendable) throw badRequest(`Template "${template.name}" can't be used: ${template.problem}.`);

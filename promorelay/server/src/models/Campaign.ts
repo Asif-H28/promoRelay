@@ -6,6 +6,7 @@ export type CampaignStatus = (typeof CAMPAIGN_STATUSES)[number];
 
 export interface CampaignDoc {
   _id: Types.ObjectId;
+  orgId: Types.ObjectId;
   name: string;
   status: CampaignStatus;
   /** Why sending stopped (set by you, by Meta errors, or by a template status change). */
@@ -31,6 +32,7 @@ export interface CampaignDoc {
 
 const campaignSchema = new Schema<CampaignDoc>(
   {
+    orgId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true },
     name: { type: String, required: true, trim: true },
     status: { type: String, enum: CAMPAIGN_STATUSES, default: 'SENDING', index: true },
     pauseReason: String,
@@ -52,6 +54,8 @@ const campaignSchema = new Schema<CampaignDoc>(
   { timestamps: true, minimize: false },
 );
 
-campaignSchema.index({ createdAt: -1 });
+campaignSchema.index({ orgId: 1, createdAt: -1 });
+// Send loop: the oldest sending campaign of each organization.
+campaignSchema.index({ orgId: 1, status: 1, createdAt: 1 });
 
 export const Campaign = model<CampaignDoc>('Campaign', campaignSchema);

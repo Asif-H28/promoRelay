@@ -1,9 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { Link } from 'react-router';
 import { api, errorMessage } from '../api/client';
 import type { Overview } from '../api/types';
 import { Alert, Badge, Button, Card, CardHeader, CampaignStatusBadge, EmptyState, ProgressBar, Spinner, Stat } from '../components/ui';
 import { formatDateTime, formatNumber, formatPhone, percent } from '../lib/format';
+import { useOrg } from '../org';
 
 const QUALITY: Record<string, { tone: 'green' | 'amber' | 'red' | 'neutral'; label: string }> = {
   GREEN: { tone: 'green', label: 'High quality' },
@@ -12,11 +14,26 @@ const QUALITY: Record<string, { tone: 'green' | 'amber' | 'red' | 'neutral'; lab
 };
 
 export function Dashboard() {
+  const scope = useOrg();
   const overview = useQuery({
-    queryKey: ['overview'],
-    queryFn: () => api<Overview>('/overview'),
+    queryKey: scope.key('overview'),
+    queryFn: () => api<Overview>(scope.api('/overview')),
     refetchInterval: (q) => (q.state.data?.campaigns.some((c) => c.status === 'SENDING') ? 5_000 : 30_000),
   });
+
+  // Keep the sidebar and switcher (from the organizations list) in step with what Meta just reported.
+  const queryClient = useQueryClient();
+  const live = overview.data?.account;
+  const saved = scope.org.display;
+  useEffect(() => {
+    if (!live?.ok) return;
+    if (
+      live.displayPhoneNumber !== saved?.phoneNumber ||
+      live.verifiedName !== saved?.verifiedName ||
+      live.qualityRating !== saved?.qualityRating
+    )
+      void queryClient.invalidateQueries({ queryKey: ['orgs'] });
+  }, [live, saved, queryClient]);
 
   if (overview.isPending)
     return (
@@ -34,17 +51,20 @@ export function Dashboard() {
     <>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">Dashboard</h1>
-          <p className="mt-1 text-sm text-slate-400">Your campaigns and today's sending limit.</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-white">{scope.org.name}</h1>
+          <p className="mt-1 text-sm text-slate-400">Campaigns and today's sending limit for this organization.</p>
         </div>
-        <Link to="/campaigns/new">
+        <Link to={scope.to('/campaigns/new')}>
           <Button>New campaign</Button>
         </Link>
       </div>
 
       {!account.ok && (
-        <Alert tone="error" title="Can't reach your WhatsApp number" className="mb-6">
-          {account.error}
+        <Alert tone="error" title="Can't reach this organization's WhatsApp number" className="mb-6">
+          {account.error}{' '}
+          <Link to={scope.to('/settings')} className="underline underline-offset-2">
+            Check the settings
+          </Link>
         </Alert>
       )}
 
@@ -77,7 +97,7 @@ export function Dashboard() {
         <CardHeader title="Campaigns" />
         {campaigns.length === 0 ? (
           <EmptyState title="No campaigns yet">
-            <Link to="/campaigns/new" className="text-teal-300 hover:underline">
+            <Link to={scope.to('/campaigns/new')} className="text-teal-300 hover:underline">
               Create your first campaign
             </Link>
           </EmptyState>
@@ -102,7 +122,7 @@ export function Dashboard() {
                   return (
                     <tr key={c._id} className="hover:bg-slate-800/40">
                       <td className="px-5 py-3">
-                        <Link to={`/campaigns/${c._id}`} className="font-medium text-slate-100 hover:text-teal-300">
+                        <Link to={scope.to(`/campaigns/${c._id}`)} className="font-medium text-slate-100 hover:text-teal-300">
                           {c.name}
                         </Link>
                         <p className="text-xs text-slate-500">{c.template.name}</p>

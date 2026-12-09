@@ -7,6 +7,8 @@ Send an approved WhatsApp template to a spreadsheet of customers through the off
 3. **Preview** the real message row by row, **send a test** to your own phone, and launch.
 4. **Track** each message live (accepted, sent, delivered, read, failed). Replies are collected. Anyone who replies STOP or blocks your marketing in WhatsApp is added to the opt-out list automatically.
 
+**Organizations.** One PromoRelay can send for several businesses. Each organization is connected to its own WhatsApp Business Account and number (its own Meta app and token) and has its own templates, campaigns, replies, opt-out list and daily limit. Switch between them from the menu at the top of the sidebar. Every organization uses the same webhook address and verify token.
+
 One Node service does everything: the API, the Meta webhooks, the send loop and the React UI. The send queue lives in MongoDB, so there's no Redis and a restart resumes where it stopped.
 
 ```
@@ -19,22 +21,23 @@ promorelay/
 
 ---
 
-## 1. What you need from Meta
+## 1. What you need from Meta (for each organization)
 
-You need five values. Keep them out of git.
+Each organization needs four values from **that business's own** Meta account. You type them into PromoRelay under **Create organization** (or the organization's **Settings**). They're checked with Meta before they're saved, and the token and secret are stored encrypted. Keep them out of git.
 
 | Value | Where to find it |
 |---|---|
-| `META_WABA_ID` | developers.facebook.com → your app → WhatsApp → API Setup. Meta now labels it **Messaging account ID** (formerly "WhatsApp Business Account ID") |
-| `META_PHONE_NUMBER_ID` | developers.facebook.com → your app → WhatsApp → API Setup → "Phone number ID" (not the phone number itself) |
-| `META_ACCESS_TOKEN` | A **permanent System User token** (the one on the API Setup page expires in 24 h). See below. |
-| `META_APP_SECRET` | developers.facebook.com → your app → App settings → Basic → App secret |
-| `META_WEBHOOK_VERIFY_TOKEN` | Any random string. Render generates one for you. |
+| WhatsApp Business Account ID | developers.facebook.com → the app → Use cases → Customize → Step 1. Meta now labels it **Messaging account ID** |
+| Phone number ID | Same page, "Phone Number ID" (not the phone number itself) |
+| Access token | A **permanent System User token** (the one on the setup page expires in 24 h). See below. |
+| App secret | The app → App settings → Basic → App secret |
 
 **Permanent token:**
 1. Go to business.facebook.com → Settings → Users → **System users** → Add, and choose the **Admin** role.
-2. Click **Assign assets**: give it full control of your **app** and of your **WhatsApp account**.
-3. Click **Generate token**, choose your app, set expiry to **Never**, and tick `whatsapp_business_messaging` and `whatsapp_business_management`.
+2. Click **Assign assets**: give it full control of the **app** and of the **WhatsApp account**.
+3. Click **Generate token**, choose the app, set expiry to **Never**, and tick `whatsapp_business_messaging` and `whatsapp_business_management`.
+
+The four `META_*` settings on the server are optional. If they're set when PromoRelay starts with no organizations, they become the first organization; after that they're ignored. (That's how a PromoRelay set up before organizations existed carries on: its number, campaigns, replies and opt-outs move into the first organization automatically.)
 
 ## 2. Run it locally (optional)
 
@@ -66,54 +69,64 @@ git branch -M main && git push -u origin main
 
 **c. App: Render (free web service)**
 1. On render.com, choose **New → Blueprint**, connect GitHub and pick the repo. Render reads `render.yaml` from the repository root; it must sit there, with `rootDir` pointing at the folder that holds this README.
-2. Fill in `MONGODB_URI`, `APP_PASSWORD`, `META_WABA_ID`, `META_PHONE_NUMBER_ID`, `META_ACCESS_TOKEN` and `META_APP_SECRET`. `SESSION_SECRET` and `META_WEBHOOK_VERIFY_TOKEN` are generated for you.
+2. Fill in `MONGODB_URI` and `APP_PASSWORD`. `SESSION_SECRET` and `META_WEBHOOK_VERIFY_TOKEN` are generated for you. The `META_*` IDs, token and secret can be left empty (section 1).
 3. Deploy. The first build takes a few minutes. Your app is then at `https://promorelay-xxxx.onrender.com`.
-4. Open the app and sign in. The dashboard should show your business name and number under **Sending number**. If it shows an error, the token or phone number ID is wrong.
+4. Open the app, sign in and create your first organization (section 4).
 
-**d. Webhooks: delivery status, replies and STOP**
-1. Go to developers.facebook.com → your app → **WhatsApp → Configuration → Webhook → Edit**:
-   - Callback URL: `https://promorelay-xxxx.onrender.com/webhooks/whatsapp`
-   - Verify token: the `META_WEBHOOK_VERIFY_TOKEN` value from Render's Environment tab
-2. Under **Webhook fields**, subscribe to `messages` and `message_template_status_update`.
-3. Connect the app to your WhatsApp account. This step is easy to miss, and without it no events arrive:
-   ```bash
-   curl -X POST "https://graph.facebook.com/v25.0/<META_WABA_ID>/subscribed_apps" \
-     -H "Authorization: Bearer <META_ACCESS_TOKEN>"
-   ```
-4. Send a test from the app to your own phone and reply "hello". It should appear under **Replies** within seconds. If nothing arrives, set the Meta app to **Live** mode (App settings → Basic needs a privacy policy URL).
+**Never change `SESSION_SECRET` after this.** It also encrypts the saved tokens: with a different one, every organization shows "token needs re-entering" until you paste its token and app secret again.
 
-## 4. Free-tier behaviour
+## 4. Adding a business (organization)
+
+Do this once per business, in **that business's** Meta Business portfolio, so messages go out under its name and its number:
+
+1. **In the business's Meta account:** create a Business app with the WhatsApp use case, add and verify its phone number, add a payment method in WhatsApp Manager, and create a permanent System User token (section 1). Templates are created in that business's WhatsApp Manager, and PromoRelay reads them from there.
+2. **In PromoRelay:** sidebar menu → **Create organization**. Paste the four values, click **Check connection**, then **Create organization**. PromoRelay links the app to the WhatsApp account for you (Meta's `subscribed_apps`).
+3. **Webhook:** in the business's Meta app → Use cases → Customize → Step 2. Production setup → **Configure Webhooks**, paste the **Callback URL** and **Verify token** shown in PromoRelay (the same for every organization), click Verify and save, and subscribe to `messages` and `message_template_status_update`.
+4. **Publish:** App settings → Basic → **Privacy Policy URL**: paste the URL shown in PromoRelay (`/privacy/<organization>`), save, then **Publish** the app. Until it's published Meta sends no real delivery updates or replies.
+5. Send a test to your own phone and reply "hello". It should appear under that organization's **Replies** within seconds.
+
+All of this is also shown, with copy buttons, on the organization's **Settings** page.
+
+## 5. Free-tier behaviour
 
 - **Render free sleeps after 15 minutes without traffic.** The next visit takes about a minute to wake it. Meta retries webhooks for up to 7 days, so statuses and STOPs aren't lost, but they can arrive late.
-- **Large lists:** if more people are queued than your daily limit allows, the rest send automatically as the 24-hour window frees up. That only happens while the server is awake. To keep it awake, either add a free UptimeRobot monitor on `https://…onrender.com/healthz` every 5 minutes (750 free hours/month covers one service running all month), or switch to Render Starter ($7/month).
+- **Several organizations** share the one free service. Each has its own daily limit and they send side by side; one waiting on its limit doesn't hold up the others.
+- **Large lists:** if more people are queued than an organization's daily limit allows, the rest send automatically as the 24-hour window frees up. That only happens while the server is awake. To keep it awake, either add a free UptimeRobot monitor on `https://…onrender.com/healthz` every 5 minutes (750 free hours/month covers one service running all month), or switch to Render Starter ($7/month).
 - **Memory:** free instances have 512 MB, which is plenty for lists of a few thousand rows. Split very large Excel files (tens of thousands of rows) before uploading.
 - **MongoDB Atlas M0** holds 512 MB, roughly a few hundred thousand message records.
 
-## 5. Settings
+## 6. Settings
+
+Each organization's daily limit, privacy-page name and contact email are set on its **Settings** page. Server settings:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `DAILY_UNIQUE_RECIPIENT_CAP` | 250 | Unique people per rolling 24 h. Match **WhatsApp Manager → Messaging limits**. Raise it after Business Verification. |
+| `SESSION_SECRET` | (generated) | Signs the login cookie and encrypts saved tokens. Never change it once organizations exist. |
+| `META_WEBHOOK_VERIFY_TOKEN` | (generated) | The verify token every organization's Meta app uses. Shown on each organization's Settings page. |
+| `DAILY_UNIQUE_RECIPIENT_CAP` | 250 | Starting daily limit for new organizations (unique people per rolling 24 h). Change it per organization afterwards to match **WhatsApp Manager → Messaging limits**. |
 | `MAX_MESSAGES_PER_SECOND` | 20 | Send rate (Cloud API allows up to 80). |
 | `DEFAULT_COUNTRY` | IN | Country assumed for numbers without a country code. |
 | `COST_PER_MARKETING_MESSAGE` / `CURRENCY` | (unset) / INR | Shows a cost estimate before launch. Check Meta's current rate card. |
 | `META_GRAPH_VERSION` | v25.0 | Graph API version. |
-| `BUSINESS_NAME` / `CONTACT_EMAIL` | PromoRelay / (unset) | Shown on the public privacy policy at `/privacy`. Use `https://<your-app>.onrender.com/privacy` as the Meta app's **Privacy policy URL**. |
+| `META_WABA_ID`, `META_PHONE_NUMBER_ID`, `META_ACCESS_TOKEN`, `META_APP_SECRET` | (unset) | Optional: become the first organization on first start (section 1). |
+| `BUSINESS_NAME` / `CONTACT_EMAIL` | (unset) | Name and privacy contact for that first organization. `/privacy` shows the first organization; every organization also has `/privacy/<organization>`. |
 
-## 6. When something goes wrong
+## 7. When something goes wrong
 
 The app pauses a campaign, instead of failing every message, when Meta reports a problem that affects the whole account. The pause reason appears on the campaign page. Fix the cause, then click **Resume**.
 
 | Code | Meaning | What to do |
 |---|---|---|
-| 190 | Token expired or invalid | Generate a System User token (section 1) and update `META_ACCESS_TOKEN` |
+| 190 | Token expired or invalid | Generate a System User token (section 1) and paste it in the organization's **Settings** |
 | 131042 | Payment problem | Add or fix the payment method in WhatsApp Manager |
 | 132001 | Template not found in that language | Check the template is approved and the language code matches |
 | 132015 / 132016 | Template paused or disabled for low quality | Wait, or edit and resubmit the template |
 | 131048 | Spam rate limit | Stop and review list quality |
-| 131030 | Recipient not on the test number's allowed list | You're sending from Meta's test number. Add the recipient under API Setup → To → Manage phone number list, or switch to your real number |
+| 131030 | Recipient not on the test number's allowed list | You're sending from Meta's test number. Add the recipient under Use cases → Customize → Step 1 → Recipient, or switch to a real number |
 | 131026 | Undeliverable (not on WhatsApp, or old app) | Nothing; that row fails |
 | 131049 | Meta limited marketing messages to that person | Try them again in a few days, not straight away |
 | 131050 | Person stopped your marketing messages | Added to opt-outs automatically |
+
+If an organization's webhooks are rejected (Render logs show 401s for `/webhooks/whatsapp`), its saved app secret doesn't match its Meta app: paste the right one in its Settings.
 
 Excel's old `.xls` format isn't supported. Save the file as `.xlsx` or `.csv`.

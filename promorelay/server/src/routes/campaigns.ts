@@ -1,4 +1,4 @@
-import { Router, type Request } from 'express';
+import { Router, type Request, type Response } from 'express';
 import { isValidObjectId, Types } from 'mongoose';
 import { badRequest, notFound } from '../lib/errors.js';
 import { buildMessage, validateMapping } from '../lib/template.js';
@@ -7,16 +7,21 @@ import { Campaign } from '../models/Campaign.js';
 import { CampaignMessage, STATUS_RANK, type CampaignMessageDoc, type SkipCategory } from '../models/CampaignMessage.js';
 import { findSendableTemplate, parseHeaderMedia, parseMapping, requireHeaderMedia } from '../services/campaignInput.js';
 import { breakdowns, countsByCampaign } from '../services/campaignStats.js';
-import { resetFailureStreak } from '../services/dispatcher.js';
+import { resetFailureStreak, wakeDispatcher } from '../services/dispatcher.js';
 import { parseSpreadsheet } from '../services/fileParser.js';
+import { connectionOf } from '../services/orgs.js';
 import { classifyRows, guessPhoneColumn } from '../services/recipients.js';
+import { orgOf } from './orgScope.js';
 
 export const campaignsRouter = Router();
 
-function campaignId(req: Request): Types.ObjectId {
+/** The campaign id from the URL, checked to belong to the organization in the URL. */
+async function campaignId(req: Request, res: Response): Promise<Types.ObjectId> {
   const id = String(req.params.id);
   if (!isValidObjectId(id)) throw notFound('Campaign not found');
-  return new Types.ObjectId(id);
+  const _id = new Types.ObjectId(id);
+  if (!(await Campaign.exists({ _id, orgId: orgOf(res).id }))) throw notFound('Campaign not found');
+  return _id;
 }
 
 /* ---------- Step 1: read the spreadsheet and check the numbers ---------- */
@@ -40,7 +45,7 @@ campaignsRouter.post('/inspect', spreadsheetUpload.single('file'), async (req, r
     });
   }
 
-  const { rows, summary } = await classifyRows(sheet.rows, phoneColumn);
+  const { rows, summary } = await classifyRows(orgOf(res).id, sheet.rows, phoneColumn);
   res.json({
     fileName: req.file.originalname,
     headers: sheet.headers,
@@ -73,7 +78,8 @@ campaignsRouter.post('/', spreadsheetUpload.single('file'), async (req, res) => 
   const name = typeof payload.name === 'string' ? payload.name.trim() : '';
   if (!dryRun && !name) throw badRequest('Give the campaign a name.');
 
-  const template = await findSendableTemplate(payload.templateId);
+  const org = orgOf(res);
+  const template = await findSendableTemplate(connectionOf(org), payload.templateId);
   const mapping = parseMapping(payload.mapping);
   const headerMedia = parseHeaderMedia(payload.headerMedia);
   requireHeaderMedia(template, headerMedia);
@@ -84,7 +90,7 @@ campaignsRouter.post('/', spreadsheetUpload.single('file'), async (req, res) => 
   const mappingErrors = validateMapping(template, mapping, sheet.headers);
   if (mappingErrors.length) throw badRequest(mappingErrors[0], { errors: mappingErrors });
 
-  const { rows } = await classifyRows(sheet.rows, phoneColumn);
+  const { rows } = await classifyRows(org.id, sheet.rows, phoneColumn);
   const prepared = rows.map((row) => {
     if (row.skip) return { row, skip: row.skip };
     const built = buildMessage(template, mapping, row.data, headerMedia);
@@ -104,6 +110,7 @@ campaignsRouter.post('/', spreadsheetUpload.single('file'), async (req, res) => 
   // Insert the messages before the campaign so the sender never sees a campaign without its messages.
   const id = new Types.ObjectId();
   const docs: Partial<CampaignMessageDoc>[] = prepared.map(({ row, skip, components }) => ({
+    orgId: org.id,
     campaignId: id,
     rowNumber: row.rowNumber,
     phone: row.phone ?? (row.rawPhone || '(empty)'),
@@ -120,6 +127,7 @@ campaignsRouter.post('/', spreadsheetUpload.single('file'), async (req, res) => 
     }
     await Campaign.create({
       _id: id,
+      orgId: org.id,
       name,
       status: 'SENDING',
       template: {
@@ -140,13 +148,14 @@ campaignsRouter.post('/', spreadsheetUpload.single('file'), async (req, res) => 
     throw err;
   }
 
+  wakeDispatcher(org.key);
   res.status(201).json({ id, queued, skipped });
 });
 
 /* ---------- Reading ---------- */
 
 campaignsRouter.get('/:id', async (req, res) => {
-  const id = campaignId(req);
+  const id = await campaignId(req, res);
   const campaign = await Campaign.findById(id).select('-mapping').lean();
   if (!campaign) throw notFound('Campaign not found');
   const [counts, extra] = await Promise.all([countsByCampaign([id]), breakdowns(id)]);
@@ -165,7 +174,7 @@ const FILTERS: Record<string, Record<string, unknown>> = {
 };
 
 campaignsRouter.get('/:id/messages', async (req, res) => {
-  const id = campaignId(req);
+  const id = await campaignId(req, res);
   const filter = FILTERS[String(req.query.status ?? 'all')] ?? {};
   const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 200);
   const page = Math.max(Number(req.query.page) || 1, 1);
@@ -188,7 +197,7 @@ function csvCell(value: unknown): string {
 }
 
 campaignsRouter.get('/:id/export', async (req, res) => {
-  const id = campaignId(req);
+  const id = await campaignId(req, res);
   const campaign = await Campaign.findById(id).select('name').lean();
   if (!campaign) throw notFound('Campaign not found');
 
@@ -209,7 +218,7 @@ campaignsRouter.get('/:id/export', async (req, res) => {
 
 campaignsRouter.post('/:id/pause', async (req, res) => {
   const result = await Campaign.updateOne(
-    { _id: campaignId(req), status: 'SENDING' },
+    { _id: await campaignId(req, res), status: 'SENDING' },
     { $set: { status: 'PAUSED', pauseReason: 'Paused by you.' }, $unset: { waitingReason: 1 } },
   );
   if (!result.modifiedCount) throw badRequest('Only a campaign that is sending can be paused.');
@@ -217,15 +226,16 @@ campaignsRouter.post('/:id/pause', async (req, res) => {
 });
 
 campaignsRouter.post('/:id/resume', async (req, res) => {
-  const id = campaignId(req);
+  const id = await campaignId(req, res);
   const result = await Campaign.updateOne({ _id: id, status: 'PAUSED' }, { $set: { status: 'SENDING' }, $unset: { pauseReason: 1 } });
   if (!result.modifiedCount) throw badRequest('Only a paused campaign can be resumed.');
   resetFailureStreak(String(id));
+  wakeDispatcher(orgOf(res).key);
   res.json({ ok: true });
 });
 
 campaignsRouter.post('/:id/cancel', async (req, res) => {
-  const id = campaignId(req);
+  const id = await campaignId(req, res);
   const result = await Campaign.updateOne(
     { _id: id, status: { $in: ['SENDING', 'PAUSED'] } },
     { $set: { status: 'CANCELLED', completedAt: new Date() }, $unset: { waitingReason: 1 } },

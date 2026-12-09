@@ -1,21 +1,33 @@
 import { useQuery } from '@tanstack/react-query';
+import { useOrg } from '../org';
 import { api } from './client';
-import type { AppConfig, HeaderMedia, Inspection, Mapping, TemplateInfo, Usage } from './types';
+import type { AppConfig, HeaderMedia, Inspection, Mapping, Organization, TemplateInfo, Usage } from './types';
+
+export function useOrganizations() {
+  return useQuery({
+    queryKey: ['orgs'],
+    queryFn: () => api<{ organizations: Organization[] }>('/orgs').then((r) => r.organizations),
+    staleTime: 60_000,
+  });
+}
 
 export function useTemplates() {
+  const scope = useOrg();
   return useQuery({
-    queryKey: ['templates'],
-    queryFn: () => api<{ templates: TemplateInfo[] }>('/templates').then((r) => r.templates),
+    queryKey: scope.key('templates'),
+    queryFn: () => api<{ templates: TemplateInfo[] }>(scope.api('/templates')).then((r) => r.templates),
     staleTime: 60_000,
   });
 }
 
 export function useConfig() {
-  return useQuery({ queryKey: ['config'], queryFn: () => api<AppConfig>('/config'), staleTime: Infinity });
+  const scope = useOrg();
+  return useQuery({ queryKey: scope.key('config'), queryFn: () => api<AppConfig>(scope.api('/config')), staleTime: 60_000 });
 }
 
 export function useUsage() {
-  return useQuery({ queryKey: ['usage'], queryFn: () => api<Usage>('/usage'), refetchInterval: 30_000 });
+  const scope = useOrg();
+  return useQuery({ queryKey: scope.key('usage'), queryFn: () => api<Usage>(scope.api('/usage')), refetchInterval: 30_000 });
 }
 
 /** What the server needs to build each message (the preview URL stays in the browser). */

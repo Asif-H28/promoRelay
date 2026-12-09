@@ -6,6 +6,7 @@ import { campaignPayload, useConfig, useUsage } from '../../api/hooks';
 import type { DryRunResult, HeaderMedia, Inspection, Mapping, TemplateInfo } from '../../api/types';
 import { formatDateTime, formatMoney, formatNumber, formatPhone } from '../../lib/format';
 import { computeValues, missingFields } from '../../lib/render';
+import { useOrg } from '../../org';
 import { WhatsAppPreview } from '../WhatsAppPreview';
 import { Alert, Button, Card, CardHeader, Spinner } from '../ui';
 
@@ -30,6 +31,7 @@ const TEST_NUMBER_KEY = 'promorelay:testNumber';
 
 export function ReviewStep({ file, inspection, template, mapping, headerMedia, onBack }: Props) {
   const navigate = useNavigate();
+  const scope = useOrg();
   const queryClient = useQueryClient();
   const config = useConfig();
   const usage = useUsage();
@@ -52,8 +54,8 @@ export function ReviewStep({ file, inspection, template, mapping, headerMedia, o
   };
 
   const dryRun = useQuery({
-    queryKey: ['dry-run', file.name, file.size, file.lastModified, inspection.phoneColumn, template.id, mapping, headerMedia?.mediaId, headerMedia?.link],
-    queryFn: () => api<DryRunResult>('/campaigns', { method: 'POST', form: formFor({ dryRun: true }) }),
+    queryKey: scope.key('dry-run', file.name, file.size, file.lastModified, inspection.phoneColumn, template.id, mapping, headerMedia?.mediaId, headerMedia?.link),
+    queryFn: () => api<DryRunResult>(scope.api('/campaigns'), { method: 'POST', form: formFor({ dryRun: true }) }),
     staleTime: Infinity,
   });
 
@@ -61,15 +63,16 @@ export function ReviewStep({ file, inspection, template, mapping, headerMedia, o
     mutationFn: () => {
       localStorage.setItem(TEST_NUMBER_KEY, testNumber);
       const payload = campaignPayload({ template, inspection, mapping, headerMedia });
-      return api<{ to: string }>('/send-test', { method: 'POST', json: { ...payload, row: row?.data ?? {}, to: testNumber } });
+      return api<{ to: string }>(scope.api('/send-test'), { method: 'POST', json: { ...payload, row: row?.data ?? {}, to: testNumber } });
     },
   });
 
   const launch = useMutation({
-    mutationFn: () => api<{ id: string }>('/campaigns', { method: 'POST', form: formFor({ name }) }),
+    mutationFn: () => api<{ id: string }>(scope.api('/campaigns'), { method: 'POST', form: formFor({ name }) }),
     onSuccess: (res) => {
-      queryClient.invalidateQueries({ queryKey: ['overview'] });
-      navigate(`/campaigns/${res.id}`);
+      queryClient.invalidateQueries({ queryKey: scope.key('overview') });
+      queryClient.invalidateQueries({ queryKey: ['orgs'] });
+      navigate(scope.to(`/campaigns/${res.id}`));
     },
   });
 
@@ -194,7 +197,7 @@ export function ReviewStep({ file, inspection, template, mapping, headerMedia, o
                 Back
               </Button>
               <Button onClick={() => launch.mutate()} loading={launch.isPending} disabled={!consent || !name.trim() || !queued || dryRun.isPending}>
-                Send to {formatNumber(queued)} people
+                Send to {formatNumber(queued)} {queued === 1 ? 'person' : 'people'}
               </Button>
             </div>
           </div>

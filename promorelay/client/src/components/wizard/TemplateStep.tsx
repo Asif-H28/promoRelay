@@ -4,6 +4,7 @@ import { api, errorMessage } from '../../api/client';
 import { useTemplates } from '../../api/hooks';
 import type { FieldMapping, HeaderFormat, HeaderMedia, Inspection, Mapping, TemplateField, TemplateInfo } from '../../api/types';
 import { computeValues, isMappingComplete } from '../../lib/render';
+import { useOrg } from '../../org';
 import { WhatsAppPreview } from '../WhatsAppPreview';
 import { Alert, Badge, Button, Card, CardHeader, cx, Spinner } from '../ui';
 
@@ -27,6 +28,7 @@ const MEDIA_ACCEPT: Partial<Record<HeaderFormat, string>> = {
 
 export function TemplateStep(props: Props) {
   const { inspection, template, mapping, headerMedia } = props;
+  const scope = useOrg();
   const queryClient = useQueryClient();
   const templates = useTemplates();
   const [refreshing, setRefreshing] = useState(false);
@@ -34,8 +36,8 @@ export function TemplateStep(props: Props) {
   const refresh = async () => {
     setRefreshing(true);
     try {
-      const fresh = await api<{ templates: TemplateInfo[] }>('/templates?refresh=1');
-      queryClient.setQueryData(['templates'], fresh.templates);
+      const fresh = await api<{ templates: TemplateInfo[] }>(scope.api('/templates?refresh=1'));
+      queryClient.setQueryData(scope.key('templates'), fresh.templates);
     } finally {
       setRefreshing(false);
     }
@@ -237,6 +239,7 @@ function HeaderMediaPicker({
   onChange: (media: HeaderMedia | null) => void;
 }) {
   const kind = format.toLowerCase();
+  const scope = useOrg();
   const [mode, setMode] = useState<'upload' | 'link'>(value?.link ? 'link' : 'upload');
 
   const upload = useMutation({
@@ -244,7 +247,7 @@ function HeaderMediaPicker({
       const form = new FormData();
       form.append('file', file);
       form.append('format', format);
-      return api<{ mediaId: string; filename: string }>('/media', { method: 'POST', form });
+      return api<{ mediaId: string; filename: string }>(scope.api('/media'), { method: 'POST', form });
     },
     onSuccess: (res, file) => onChange({ mediaId: res.mediaId, filename: res.filename, previewUrl: URL.createObjectURL(file) }),
   });

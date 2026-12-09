@@ -1,5 +1,6 @@
 import type { RequestHandler } from 'express';
 import { env } from '../config/env.js';
+import { Organization } from '../models/Organization.js';
 
 // Public privacy policy for Meta's "Privacy policy URL". It describes what this app actually stores;
 // review it before relying on it, and update LAST_UPDATED when you change the wording.
@@ -9,9 +10,9 @@ function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
 
-function renderPage(): string {
-  const name = escapeHtml(env.business.name);
-  const email = env.business.contactEmail ? escapeHtml(env.business.contactEmail) : null;
+function renderPage(business: { name: string; contactEmail: string | null }): string {
+  const name = escapeHtml(business.name);
+  const email = business.contactEmail ? escapeHtml(business.contactEmail) : null;
   const contact = email
     ? `email us at <a href="mailto:${email}">${email}</a>`
     : 'reply to any of our WhatsApp messages';
@@ -91,6 +92,22 @@ function renderPage(): string {
 </html>`;
 }
 
-export const privacyPage: RequestHandler = (_req, res) => {
-  res.type('html').setHeader('Cache-Control', 'public, max-age=300').send(renderPage());
+/**
+ * /privacy/<slug> is each organization's privacy policy (its Meta app's "Privacy policy URL").
+ * Plain /privacy shows the first organization, so links set up before organizations keep working.
+ */
+export const privacyPage: RequestHandler = async (req, res) => {
+  const slug = typeof req.params.slug === 'string' ? req.params.slug : undefined;
+  const org = slug
+    ? await Organization.findOne({ slug }).select('name businessName contactEmail').lean()
+    : await Organization.findOne().sort({ createdAt: 1 }).select('name businessName contactEmail').lean();
+  if (slug && !org) {
+    res.status(404).type('text/plain').send('Not found');
+    return;
+  }
+  const business = {
+    name: org?.businessName || (slug ? org?.name : undefined) || env.business.name || org?.name || 'PromoRelay',
+    contactEmail: org?.contactEmail || (slug ? null : env.business.contactEmail),
+  };
+  res.type('html').setHeader('Cache-Control', 'public, max-age=300').send(renderPage(business));
 };

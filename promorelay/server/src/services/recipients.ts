@@ -1,3 +1,4 @@
+import type { Types } from 'mongoose';
 import { env } from '../config/env.js';
 import { normalizePhone } from '../lib/phone.js';
 import type { SkipCategory } from '../models/CampaignMessage.js';
@@ -20,6 +21,7 @@ export interface RecipientSummary {
 
 /** Normalizes numbers, removes duplicates and people on the opt-out list. */
 export async function classifyRows(
+  orgId: Types.ObjectId,
   rows: ParsedRow[],
   phoneColumn: string,
 ): Promise<{ rows: ClassifiedRow[]; summary: RecipientSummary }> {
@@ -36,7 +38,7 @@ export async function classifyRows(
     return { ...row, rawPhone, phone: result.phone };
   });
 
-  const optedOut = await findOptedOut([...firstSeen.keys()]);
+  const optedOut = await findOptedOut(orgId, [...firstSeen.keys()]);
   for (const row of classified) {
     if (!row.skip && row.phone && optedOut.has(row.phone))
       row.skip = { category: 'opted_out', reason: 'On your opt-out list' };

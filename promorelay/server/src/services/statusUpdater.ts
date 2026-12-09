@@ -1,8 +1,11 @@
+import type { Types } from 'mongoose';
 import { CampaignMessage, STATUS_RANK, type MessageStatus } from '../models/CampaignMessage.js';
 import { OrphanStatus, type MetaStatusError } from '../models/WebhookLog.js';
 import { markOptedOut } from './contacts.js';
 
 export interface StatusEvent {
+  /** The organization whose Meta app signed the webhook: only its own messages are touched. */
+  orgId: Types.ObjectId;
   wamid: string;
   status: 'sent' | 'delivered' | 'read' | 'failed';
   timestamp: Date;
@@ -30,7 +33,7 @@ const TIMESTAMP_FIELD: Record<StatusEvent['status'], 'sentAt' | 'deliveredAt' | 
 export async function applyStatus(event: StatusEvent): Promise<'applied' | 'ignored' | 'unknown'> {
   // Never query with an empty id: Mongoose would drop the filter and match any message.
   if (typeof event.wamid !== 'string' || !event.wamid) return 'ignored';
-  const message = await CampaignMessage.findOne({ wamid: event.wamid }).select('_id phone').lean();
+  const message = await CampaignMessage.findOne({ wamid: event.wamid, orgId: event.orgId }).select('_id orgId phone').lean();
   if (!message) return 'unknown';
 
   const target = TARGET[event.status];
@@ -51,7 +54,7 @@ export async function applyStatus(event: StatusEvent): Promise<'applied' | 'igno
         },
       },
     );
-    if (error?.code === 131050) await markOptedOut({ phone: message.phone }, 'meta');
+    if (error?.code === 131050) await markOptedOut(message.orgId, { phone: message.phone }, 'meta');
     return result.modifiedCount ? 'applied' : 'ignored';
   }
 
@@ -73,6 +76,7 @@ export async function applyStatus(event: StatusEvent): Promise<'applied' | 'igno
 /** Saves a status whose message id we haven't stored yet. */
 export async function parkStatus(event: StatusEvent): Promise<void> {
   await OrphanStatus.create({
+    orgId: event.orgId,
     wamid: event.wamid,
     status: event.status,
     timestamp: event.timestamp,
@@ -81,12 +85,14 @@ export async function parkStatus(event: StatusEvent): Promise<void> {
 }
 
 /** Applies any statuses that arrived before the sender saved this message id. */
-export async function applyParkedStatuses(wamid: string): Promise<void> {
-  const parked = await OrphanStatus.find({ wamid }).lean();
+export async function applyParkedStatuses(wamid: string, orgId: Types.ObjectId): Promise<void> {
+  // Statuses parked before organizations existed have no orgId; they belong to whoever sent the message.
+  const filter = { wamid, $or: [{ orgId }, { orgId: { $exists: false } }] };
+  const parked = await OrphanStatus.find(filter).lean();
   if (!parked.length) return;
   parked.sort((a, b) => STATUS_RANK[TARGET[a.status]] - STATUS_RANK[TARGET[b.status]]);
   for (const p of parked) {
-    await applyStatus({ wamid, status: p.status, timestamp: p.timestamp, errors: p.metaErrors });
+    await applyStatus({ orgId, wamid, status: p.status, timestamp: p.timestamp, errors: p.metaErrors });
   }
-  await OrphanStatus.deleteMany({ wamid });
+  await OrphanStatus.deleteMany(filter);
 }

@@ -197,3 +197,47 @@ export interface DryRunResult {
   queued: number;
   skipped: Partial<Record<string, number>>;
 }
+
+export interface Organization {
+  _id: string;
+  name: string;
+  slug: string;
+  wabaId: string;
+  phoneNumberId: string;
+  dailyCap: number;
+  businessName: string;
+  contactEmail: string;
+  display: { phoneNumber?: string; verifiedName?: string; qualityRating?: string; checkedAt?: string } | null;
+  subscribedAt: string | null;
+  /** Last 4 characters of the saved token, so you can tell which one is in use. */
+  tokenHint: string | null;
+  credentialsOk: boolean;
+  createdAt: string;
+  sendingCampaigns?: number;
+  pausedCampaigns?: number;
+}
+
+export interface ConnectionCheck {
+  phone: { display_phone_number?: string; verified_name?: string; quality_rating?: string };
+  templates: { total: number; sendable: number };
+  appSecret: { ok: boolean | null; message?: string };
+}
+
+export interface WebhookInfo {
+  callbackUrl: string;
+  verifyToken: string;
+  origin: string;
+}
+
+export interface OrgSettings {
+  organization: Organization;
+  webhook: WebhookInfo;
+  privacyUrl: string;
+}
+
+export interface OrgCreated {
+  organization: Organization;
+  check: ConnectionCheck;
+  linkError: string | null;
+  webhook: WebhookInfo;
+}

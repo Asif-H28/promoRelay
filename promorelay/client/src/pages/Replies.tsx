@@ -4,12 +4,14 @@ import { api, errorMessage } from '../api/client';
 import type { Paged, Reply } from '../api/types';
 import { Alert, Badge, Card, EmptyState, PageHeader, Pagination, Spinner } from '../components/ui';
 import { formatPhone, formatTime } from '../lib/format';
+import { useOrg } from '../org';
 
 export function Replies() {
+  const scope = useOrg();
   const [page, setPage] = useState(1);
   const replies = useQuery({
-    queryKey: ['replies', page],
-    queryFn: () => api<Paged<Reply>>(`/replies?page=${page}`),
+    queryKey: scope.key('replies', page),
+    queryFn: () => api<Paged<Reply>>(scope.api(`/replies?page=${page}`)),
     refetchInterval: 15_000,
     placeholderData: keepPreviousData,
   });

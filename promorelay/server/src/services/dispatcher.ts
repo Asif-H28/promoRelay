@@ -1,7 +1,9 @@
 /**
  * The send loop. It runs inside the web server process (no Redis needed):
- * every second it takes the next batch of QUEUED messages from MongoDB,
- * sends them to Meta at MAX_MESSAGES_PER_SECOND and records the result.
+ * every second, for each organization with a sending campaign, it takes the next batch of
+ * QUEUED messages from MongoDB, sends them from that organization's number at up to
+ * MAX_MESSAGES_PER_SECOND and records the result. Organizations take their turn side by side,
+ * so one client's large campaign or reached daily limit never holds up another.
  * Because the queue lives in MongoDB, a restart simply resumes where it left off.
  */
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -11,6 +13,7 @@ import { Campaign, type CampaignDoc } from '../models/Campaign.js';
 import { CampaignMessage, STATUS_RANK, type CampaignMessageDoc } from '../models/CampaignMessage.js';
 import { findOptedOut, markOptedOut } from './contacts.js';
 import { getDailyUsage } from './dailyLimit.js';
+import { getOrg, type Org } from './orgs.js';
 import { applyParkedStatuses } from './statusUpdater.js';
 import { classifyError, errorHint, sendTemplateMessage, type ErrorClass } from './whatsapp.js';
 
@@ -20,8 +23,11 @@ const IDLE_DELAY_MS = 2_000;
 const WAITING_DELAY_MS = 30_000;
 
 let stopping = false;
+let wakeRequested = false;
 let loopPromise: Promise<void> | null = null;
 const failureStreaks = new Map<string, number>();
+/** Organizations at their daily limit are only re-checked after this time. */
+const waitingUntil = new Map<string, number>();
 
 export function startDispatcher(): void {
   if (loopPromise) return;
@@ -40,9 +46,15 @@ export function resetFailureStreak(campaignId: string): void {
   failureStreaks.delete(campaignId);
 }
 
+/** Starts work right away (a campaign was created or resumed) instead of after the idle pause. */
+export function wakeDispatcher(orgId?: string): void {
+  if (orgId) waitingUntil.delete(orgId);
+  wakeRequested = true;
+}
+
 async function runLoop(): Promise<void> {
   await recoverInterrupted();
-  console.log(`[dispatcher] running at up to ${env.maxMessagesPerSecond} messages/second`);
+  console.log(`[dispatcher] running at up to ${env.maxMessagesPerSecond} messages/second per organization`);
   while (!stopping) {
     const started = Date.now();
     let state: TickState = 'idle';
@@ -53,8 +65,8 @@ async function runLoop(): Promise<void> {
     }
     const delay =
       state === 'busy' ? Math.max(0, 1000 - (Date.now() - started)) : state === 'waiting' ? WAITING_DELAY_MS : IDLE_DELAY_MS;
-    // Sleep in short steps so shutdown isn't held up by a long wait.
-    for (let waited = 0; waited < delay && !stopping; waited += 250) await sleep(Math.min(250, delay - waited));
+    // Sleep in short steps so shutdown, or new work, isn't held up by a long wait.
+    for (let waited = 0; waited < delay && !stopping && !wakeRequested; waited += 250) await sleep(Math.min(250, delay - waited));
   }
 }
 
@@ -79,19 +91,48 @@ async function recoverInterrupted(): Promise<void> {
 type TickState = 'busy' | 'idle' | 'waiting';
 
 async function tick(): Promise<TickState> {
-  const campaign = await Campaign.findOne({ status: 'SENDING' }).sort({ createdAt: 1 }).lean();
+  wakeRequested = false;
+  const orgIds = (await Campaign.distinct('orgId', { status: 'SENDING' })) as Types.ObjectId[];
+  if (!orgIds.length) return 'idle';
+
+  const states = await Promise.all(
+    orgIds.map(async (orgId): Promise<TickState> => {
+      const until = waitingUntil.get(String(orgId));
+      if (until && until > Date.now()) return 'waiting';
+      try {
+        return await tickOrg(orgId);
+      } catch (err) {
+        console.error(`[dispatcher] organization ${orgId} failed`, err);
+        return 'idle';
+      }
+    }),
+  );
+  if (states.includes('busy')) return 'busy';
+  return states.includes('waiting') ? 'waiting' : 'idle';
+}
+
+async function tickOrg(orgId: Types.ObjectId): Promise<TickState> {
+  const campaign = await Campaign.findOne({ orgId, status: 'SENDING' }).sort({ createdAt: 1 }).lean();
   if (!campaign) return 'idle';
   const now = new Date();
 
-  const usage = await getDailyUsage();
+  const org = await getOrg(orgId);
+  if (!org?.conn) {
+    await pauseCampaign(campaign._id, org?.credentialsError ?? 'This organization no longer exists.');
+    return 'busy';
+  }
+
+  const usage = await getDailyUsage(org);
   if (usage.remaining <= 0) {
     const when = usage.nextSlotAt
       ? ` around ${usage.nextSlotAt.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' })} IST`
       : '';
     const reason = `Daily limit of ${usage.cap} people reached. Sending continues automatically${when}.`;
     if (campaign.waitingReason !== reason) await Campaign.updateOne({ _id: campaign._id }, { $set: { waitingReason: reason } });
+    waitingUntil.set(org.key, Date.now() + WAITING_DELAY_MS);
     return 'waiting';
   }
+  waitingUntil.delete(org.key);
   if (campaign.waitingReason) await Campaign.updateOne({ _id: campaign._id }, { $unset: { waitingReason: 1 } });
 
   const batch = await CampaignMessage.find({
@@ -117,7 +158,7 @@ async function tick(): Promise<TickState> {
   }
 
   // Someone may have opted out since the campaign was created.
-  const optedOut = await findOptedOut(batch.map((m) => m.phone));
+  const optedOut = await findOptedOut(org.id, batch.map((m) => m.phone));
   const toSend = batch.filter((m) => !optedOut.has(m.phone));
   const skipped = batch.filter((m) => optedOut.has(m.phone));
   if (skipped.length) {
@@ -133,7 +174,7 @@ async function tick(): Promise<TickState> {
     { $set: { status: 'SENDING', statusRank: STATUS_RANK.SENDING } },
   );
 
-  const outcomes = await Promise.all(toSend.map((message) => sendOne(campaign, message)));
+  const outcomes = await Promise.all(toSend.map((message) => sendOne(org, campaign, message)));
 
   const stop = outcomes.find((o): o is ErrorClass => typeof o === 'object' && o.kind === 'campaign');
   if (stop) {
@@ -172,11 +213,13 @@ async function pauseCampaign(campaignId: Types.ObjectId, reason: string): Promis
 }
 
 async function sendOne(
+  org: Org,
   campaign: Pick<CampaignDoc, 'template'>,
   message: CampaignMessageDoc,
 ): Promise<'accepted' | 'retrying' | ErrorClass> {
   try {
     const res = await sendTemplateMessage(
+      org.conn!,
       message.phone,
       { name: campaign.template.name, language: campaign.template.language },
       message.components ?? [],
@@ -190,7 +233,7 @@ async function sendOne(
         $inc: { attempts: 1 },
       },
     );
-    if (wamid) await applyParkedStatuses(wamid);
+    if (wamid) await applyParkedStatuses(wamid, org.id);
     return 'accepted';
   } catch (err) {
     const error = classifyError(err);
@@ -225,7 +268,7 @@ async function sendOne(
         $inc: { attempts: 1 },
       },
     );
-    if (error.code === 131050) await markOptedOut({ phone: message.phone }, 'meta');
+    if (error.code === 131050) await markOptedOut(org.id, { phone: message.phone }, 'meta');
     return { ...error, kind: 'recipient' };
   }
 }
