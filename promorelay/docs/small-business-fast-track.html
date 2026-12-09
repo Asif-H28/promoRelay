@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PromoRelay – Small business fast track</title>
+<style>
+  @page {
+    size: A4;
+    margin: 16mm 16mm 18mm 16mm;
+    @bottom-left { content: "PromoRelay · Small business fast track"; font: 8pt Arial, sans-serif; color: #94a3b8; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt Arial, sans-serif; color: #94a3b8; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 10pt; line-height: 1.45; color: #1e293b; margin: 0; }
+  h1 { font-size: 22pt; line-height: 1.15; margin: 0 0 4pt; color: #0f172a; letter-spacing: -0.3pt; }
+  h2 { break-after: avoid; font-size: 14pt; margin: 0 0 6pt; color: #0f766e; padding-bottom: 4pt; border-bottom: 1.5pt solid #99f6e4; }
+  h3 { break-after: avoid; font-size: 10.5pt; margin: 0 0 3pt; color: #0f172a; }
+  p { margin: 0 0 6pt; }
+  ul, ol { margin: 0 0 6pt; padding-left: 16pt; }
+  li { margin-bottom: 2pt; }
+  code, .mono { font-family: Menlo, "SF Mono", Consolas, monospace; font-size: 8.6pt; background: #f1f5f9; border: 0.5pt solid #e2e8f0; border-radius: 3pt; padding: 0 3pt; white-space: nowrap; }
+  pre { font-family: Menlo, "SF Mono", Consolas, monospace; font-size: 8.4pt; background: #0f172a; color: #e2e8f0; border-radius: 5pt; padding: 7pt 9pt; margin: 4pt 0 6pt; white-space: pre; overflow: hidden; break-inside: avoid; }
+  .path { font-weight: 600; color: #0f172a; }
+  .muted { color: #64748b; }
+  .small { font-size: 8.8pt; }
+
+  .cover { border-bottom: 2pt solid #0f766e; padding-bottom: 10pt; margin-bottom: 12pt; }
+  .eyebrow { font-size: 8.5pt; text-transform: uppercase; letter-spacing: 1.2pt; color: #0f766e; font-weight: 700; margin-bottom: 6pt; }
+  .lead { font-size: 11pt; color: #334155; margin: 6pt 0 0; }
+
+  section { margin-bottom: 16pt; }
+  section > h2 + p { break-before: avoid; }
+  .page-break { break-before: page; }
+
+  .step { display: flex; gap: 9pt; margin: 0 0 9pt; break-inside: avoid; }
+  .num { flex: 0 0 auto; width: 22pt; height: 22pt; border-radius: 11pt; background: #0f766e; color: #fff; font-weight: 700; font-size: 8.8pt; display: flex; align-items: center; justify-content: center; margin-top: 1pt; }
+  .body { flex: 1; min-width: 0; }
+
+  .box { border-radius: 5pt; padding: 6pt 9pt; margin: 5pt 0 7pt; break-inside: avoid; font-size: 9.4pt; }
+  .box p:last-child, .box ul:last-child { margin-bottom: 0; }
+  .check { background: #ecfdf5; border-left: 3pt solid #059669; }
+  .check .label { color: #047857; }
+  .warn { background: #fffbeb; border-left: 3pt solid #d97706; }
+  .warn .label { color: #b45309; }
+  .info { background: #f0f9ff; border-left: 3pt solid #0284c7; }
+  .info .label { color: #0369a1; }
+  .label { font-weight: 700; font-size: 8pt; text-transform: uppercase; letter-spacing: 0.8pt; display: block; margin-bottom: 2pt; }
+
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 8pt; font-size: 9pt; }
+  th { text-align: left; background: #f1f5f9; color: #334155; font-weight: 700; padding: 4pt 6pt; border: 0.5pt solid #cbd5e1; }
+  td { padding: 4pt 6pt; border: 0.5pt solid #cbd5e1; vertical-align: top; }
+  tr { break-inside: avoid; }
+  .tick { width: 14pt; text-align: center; color: #94a3b8; font-size: 10pt; }
+  .write td { padding-top: 7pt; padding-bottom: 7pt; }
+  .write td:last-child { width: 45%; }
+
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5pt; margin: 6pt 0 10pt; }
+  .flow div { border: 0.8pt solid #99f6e4; background: #f0fdfa; border-radius: 5pt; padding: 5pt 7pt; font-size: 8.8pt; break-inside: avoid; }
+  .flow b { color: #0f766e; display: block; font-size: 8pt; }
+  .where { font-size: 8pt; color: #64748b; display: block; margin-top: 1pt; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="eyebrow">PromoRelay · Small business fast track · December 2026</div>
+  <h1>Connecting a small business to PromoRelay</h1>
+  <p class="lead">For small businesses that have a website but no GST number or company registration. They can start sending WhatsApp campaigns without business verification, and the owner's part takes about 15 minutes.</p>
+</div>
+
+<section>
+  <h2>At a glance</h2>
+  <table>
+    <thead><tr><th style="width:38%">Needed</th><th>Not needed to start</th></tr></thead>
+    <tr>
+      <td>
+        <ul>
+          <li>A Meta Business portfolio in the owner's name (free)</li>
+          <li>A phone number that isn't on WhatsApp</li>
+          <li>A display name that matches the website</li>
+          <li>A payment card (the client's, or yours)</li>
+          <li>One approved message template</li>
+        </ul>
+      </td>
+      <td>
+        <ul>
+          <li><b>GST number</b>: leave the tax field empty.</li>
+          <li><b>Business verification</b>: optional. Without it the business can message up to about <b>250 different people a day</b> and use up to <b>2 phone numbers</b>. That's enough for most small businesses.</li>
+          <li>Company registration, trade licence, Udyam: only needed later, if they want verification (page 4).</li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+
+  <div class="flow">
+    <div><b>Owner · 5 min</b>Create the business portfolio and add you</div>
+    <div><b>Owner · 2 min</b>Read you the code sent to the phone number</div>
+    <div><b>Owner · 5 min</b>Add a card (or you pay and invoice them)</div>
+    <div><b>You · about 1 hour</b>Everything else, then the test</div>
+  </div>
+
+  <table>
+    <thead><tr><th>Compared with the full setup guide</th><th>What changes</th></tr></thead>
+    <tr><td>Stage 1 · Collect details</td><td>No registration documents or GST. Website, number, display name, logo and card only.</td></tr>
+    <tr><td>Stages 2–11</td><td>Same steps, done by you. This document gives the short version, with tips for small businesses.</td></tr>
+    <tr><td>Stage 12.1 · Business verification</td><td><b>Skipped.</b> Do it later only if 250 people a day isn't enough (page 4).</td></tr>
+  </table>
+
+  <div class="box info"><span class="label">What 250 a day means</span>
+    <p>It counts <b>different people who receive a campaign message</b> in any 24 hours. It's shared by all the numbers in that business's portfolio. When customers write to the business first, the replies don't count. Bigger lists don't fail: PromoRelay sends 250 and continues automatically as the 24-hour window frees up. A 600-person list goes out over about three days.</p>
+  </div>
+
+  <div class="box warn"><span class="label">Shortcuts to avoid</span>
+    <ul>
+      <li><b>Putting the client's number in your own portfolio.</b> Meta's limit is shared across a whole portfolio, so your clients and your own business would split one limit. An unverified portfolio allows only 2 numbers. The display name has to match your business, so it is likely to be rejected. And the client wouldn't own their WhatsApp account.</li>
+      <li><b>Using the owner's personal WhatsApp number</b> without warning them: its chats are lost and it stops working in the phone app.</li>
+      <li><b>Bought or scraped contact lists.</b> Blocks and reports lower the quality rating, which lowers the limit and can pause templates.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="page-break">
+  <div class="eyebrow">For the business owner · you can send this page as it is</div>
+  <h2>Getting your WhatsApp campaigns set up</h2>
+  <p>We'll send WhatsApp offers and updates to your customers from <b>your own business number, under your business name</b>. You don't need a GST number or company registration. We need a few things from you; we do the rest.</p>
+
+  <div class="step"><div class="num">1</div><div class="body">
+    <h3>Create your free Meta Business portfolio and add us (about 5 minutes)</h3>
+    <ol>
+      <li>On a computer, go to <b>business.facebook.com</b> and log in with your Facebook account.</li>
+      <li>Create a business portfolio: enter your business name <b>exactly as on your website</b>, your name and your business email.</li>
+      <li>Open <b>Settings → Business info</b> and fill in your address, phone and website. Leave the tax / GST field empty.</li>
+      <li>Open <b>Settings → Users → People → Invite people</b>, enter the email address we give you, and choose <b>Full control</b>.</li>
+    </ol>
+    <p class="small muted">The portfolio and your WhatsApp account stay yours. You can remove our access at any time.</p>
+  </div></div>
+
+  <div class="step"><div class="num">2</div><div class="body">
+    <h3>Choose the phone number (2 minutes on the day)</h3>
+    <ul>
+      <li>Use a number that is <b>not</b> on WhatsApp. A new SIM or a landline that can receive a call is ideal.</li>
+      <li>If you want to use a number that's already on WhatsApp, its WhatsApp account has to be deleted first, and its chats are lost.</li>
+      <li>After setup, this number can't be used in the WhatsApp app on a phone. Messages and replies go through our system.</li>
+      <li>When we add the number, Meta sends a code by SMS or call. Please read it to us.</li>
+    </ul>
+  </div></div>
+
+  <div class="step"><div class="num">3</div><div class="body">
+    <h3>Payment (about 5 minutes)</h3>
+    <p>Meta charges a small fee for each marketing message delivered. Either add your card when we ask (we'll send the link), or we pay Meta and include it in our invoice. Cards need online and international payments switched on.</p>
+  </div></div>
+
+  <div class="step"><div class="num">4</div><div class="body">
+    <h3>Send us</h3>
+    <ul>
+      <li>Your business name as customers know it, a short description (one or two lines), your category (for example "Health" or "Retail")</li>
+      <li>A square logo (at least 640 × 640 pixels)</li>
+      <li>The offer or message you want to send first</li>
+      <li>Your customer list (name and mobile number), with <b>only people who agreed to receive WhatsApp messages from you</b>. Messages to people who didn't agree get blocked or reported, and Meta then lowers your limit.</li>
+    </ul>
+  </div></div>
+
+  <div class="box check"><span class="label">That's all</span>
+    <p>We'll send a test message to your phone before anything goes to customers.</p>
+  </div>
+</section>
+
+<section class="page-break">
+  <h2>Your steps (operator)</h2>
+  <p>The stage numbers refer to the full guide, <i>Connecting a new business to PromoRelay</i>, which has the detailed clicks. Tips for small businesses are below each step.</p>
+
+  <div class="step"><div class="num">1</div><div class="body">
+    <h3>Get admin access and check the business info</h3>
+    <p>Accept the owner's invitation. In their portfolio, check <span class="path">Settings → Business info</span>: name exactly as on the website, address, phone, website. Leave the tax ID empty. (Guide Stage 2.)</p>
+  </div></div>
+
+  <div class="step"><div class="num">2</div><div class="body">
+    <h3>Create the Meta app inside their portfolio</h3>
+    <p><span class="path">developers.facebook.com → My Apps → Create app</span>, WhatsApp use case, <b>their</b> portfolio. (Guide Stage 3.)</p>
+  </div></div>
+
+  <div class="step"><div class="num">3</div><div class="body">
+    <h3>Add and register the number, then wait for the display name</h3>
+    <p>Use cases → Customize → Step 2. Production setup → Add phone number. Call the owner for the code. Save the PIN if Meta asks for one. (Guide Stage 4.)</p>
+    <div class="box info"><span class="label">Getting the display name approved without registration documents</span>
+      <ul>
+        <li>Use the same name that appears on their website, with the same spelling.</li>
+        <li>The website should show that name, a contact phone or email, and an address or service area. Ask the owner to add them if they're missing.</li>
+        <li>Avoid generic names ("Best Offers"), slogans or a person's name alone.</li>
+      </ul>
+    </div>
+  </div></div>
+
+  <div class="step"><div class="num">4</div><div class="body">
+    <h3>Payment</h3>
+    <p>WhatsApp Manager → payment settings → Add payment method, with the owner's card or yours. Make sure it's linked to <b>this WhatsApp account</b> (no "Missing valid payment method" warning). If you pay, note it on the record sheet so you can invoice the client. (Guide Stage 5.)</p>
+  </div></div>
+
+  <div class="step"><div class="num">5</div><div class="body">
+    <h3>Create one marketing template</h3>
+    <p>Keep the first one simple: a short header, a body with <code>{{customer_name}}</code> and one offer variable, and a footer "Reply STOP to unsubscribe". (Guide Stage 6.)</p>
+  </div></div>
+
+  <div class="step"><div class="num">6</div><div class="body">
+    <h3>System user token, app secret and the two IDs</h3>
+    <p>System user (Admin) → assign the app and the WhatsApp account with full control → token that never expires, with <code>whatsapp_business_messaging</code> and <code>whatsapp_business_management</code>. Copy the app secret and both IDs (the real number selected). (Guide Stage 7.)</p>
+  </div></div>
+
+  <div class="step"><div class="num">7</div><div class="body">
+    <h3>Create the organization in PromoRelay</h3>
+    <p>Sidebar menu → <b>+ Create organization</b>. Set <b>Daily limit to 250</b>. Fill in the business name and contact email for the privacy page. Check connection (three green ticks), then Create. (Guide Stage 8.)</p>
+  </div></div>
+
+  <div class="step"><div class="num">8</div><div class="body">
+    <h3>Webhook, privacy URL, publish</h3>
+    <p>Open PromoRelay first so it's awake. Then paste the callback URL and verify token from the organization's Settings into the app's Configure Webhooks, and subscribe to <code>messages</code> and <code>message_template_status_update</code>. Paste the privacy URL into App settings → Basic, then <b>Publish</b> the app. (Guide Stages 9–10.)</p>
+  </div></div>
+
+  <div class="step"><div class="num">9</div><div class="body">
+    <h3>Test before the first campaign</h3>
+    <table>
+      <thead><tr><th class="tick">✓</th><th style="width:40%">Do</th><th>Expected</th></tr></thead>
+      <tr><td class="tick">☐</td><td>Open the organization's Dashboard</td><td>The business name, number and quality rating appear; daily limit 250.</td></tr>
+      <tr><td class="tick">☐</td><td>Send a test to your phone and to the owner's phone</td><td>It arrives from the business name and number.</td></tr>
+      <tr><td class="tick">☐</td><td>Reply "hello"</td><td>It shows under Replies within seconds.</td></tr>
+      <tr><td class="tick">☐</td><td>Reply "STOP", then "START"</td><td>The number appears in Opt-outs, then leaves it.</td></tr>
+      <tr><td class="tick">☐</td><td>Pilot to 3–5 internal numbers</td><td>Messages reach Delivered and Read.</td></tr>
+    </table>
+    <p class="small muted">Full list: guide Stage 11. If a reply doesn't show up, check the app is published and the webhook fields are subscribed.</p>
+  </div></div>
+</section>
+
+<section>
+  <h2>When 250 a day isn't enough</h2>
+  <p>Only do this when the business regularly has more than 250 people to message in a day. Two ways forward:</p>
+
+  <div class="step"><div class="num">A</div><div class="body">
+    <h3>Business verification with a Udyam certificate (no GST needed)</h3>
+    <ol>
+      <li>The owner registers the business for free at <b>udyamregistration.gov.in</b> (the government's MSME registration). It needs the owner's Aadhaar and PAN. Use the business name <b>exactly as in the Meta portfolio</b>.</li>
+      <li>In the portfolio: <span class="path">Security Center → Start verification</span>. Choose the business, upload the Udyam certificate, and confirm the connection (email at the website's domain, phone, or domain verification).</li>
+      <li>If Meta asks for address proof: a utility bill or bank statement <b>in the business's name</b>, or a Shop &amp; Establishment licence. Bills in the owner's personal name are a common reason for rejection.</li>
+      <li>Wait for approval (usually a few working days). Afterwards Meta raises the messaging limit; check it in <span class="path">WhatsApp Manager → Account tools → Messaging limits</span> and raise <b>Daily limit</b> in the organization's Settings to match.</li>
+    </ol>
+  </div></div>
+
+  <div class="step"><div class="num">B</div><div class="body">
+    <h3>Grow through good-quality sending</h3>
+    <p>Some Meta partners report that a business can move from 250 to 2,000 by sending about 2,000 template messages to different people within 30 days while keeping a high quality rating. Meta's own documentation lists verification for that step, so treat this as a possibility, not a promise. Check that business's Messaging limits panel to see what Meta offers it.</p>
+  </div></div>
+
+
+  <div class="box info"><span class="label">Later: a faster connection for many clients</span>
+    <p>With Meta's <b>Embedded Signup</b>, a client would click "Connect WhatsApp" in PromoRelay, log in to Facebook and finish in Meta's popup. That removes the app, token, webhook and publishing steps. It needs your own business verified, a Meta app review and Tech Provider status first. It's worth it once you have many clients.</p>
+  </div>
+</section>
+
+<section class="page-break">
+  <h2>Fast-track checklist</h2>
+  <table>
+    <thead><tr><th class="tick">✓</th><th style="width:32%">Step</th><th>Done when</th></tr></thead>
+    <tr><td class="tick">☐</td><td>Owner page sent (page 2)</td><td>Owner has the steps and the list of things to send</td></tr>
+    <tr><td class="tick">☐</td><td>Portfolio and access</td><td>You have full control; business info matches the website; tax field empty</td></tr>
+    <tr><td class="tick">☐</td><td>Meta app</td><td>Created in the owner's portfolio with the WhatsApp use case</td></tr>
+    <tr><td class="tick">☐</td><td>Number</td><td>Added with the owner's code, registered, display name Approved</td></tr>
+    <tr><td class="tick">☐</td><td>Payment</td><td>Card linked to this WhatsApp account; who pays noted</td></tr>
+    <tr><td class="tick">☐</td><td>Template</td><td>One marketing template Active</td></tr>
+    <tr><td class="tick">☐</td><td>Credentials</td><td>Token (never expires) and app secret in your password manager; both IDs noted</td></tr>
+    <tr><td class="tick">☐</td><td>PromoRelay</td><td>Organization created, daily limit 250, three green ticks, Linked</td></tr>
+    <tr><td class="tick">☐</td><td>Webhook and publish</td><td>Both fields subscribed; privacy URL saved; app Published</td></tr>
+    <tr><td class="tick">☐</td><td>Tests</td><td>Test received, reply shown, STOP/START work, pilot delivered</td></tr>
+    <tr><td class="tick">☐</td><td>First campaign</td><td>Only customers who agreed; list over 250 left to send over several days</td></tr>
+  </table>
+
+  <h3 style="margin-top:10pt">Record</h3>
+  <table class="write">
+    <thead><tr><th>Item</th><th>Value</th></tr></thead>
+    <tr><td>Business name / PromoRelay address (<code>/o/…</code>)</td><td>&nbsp;</td></tr>
+    <tr><td>Owner contact</td><td>&nbsp;</td></tr>
+    <tr><td>Website</td><td>&nbsp;</td></tr>
+    <tr><td>WhatsApp number / Phone Number ID</td><td>&nbsp;</td></tr>
+    <tr><td>WhatsApp Business Account ID</td><td>&nbsp;</td></tr>
+    <tr><td>Who pays Meta (client card / you, invoiced)</td><td>&nbsp;</td></tr>
+    <tr><td>Token and app secret stored in (never the values)</td><td>&nbsp;</td></tr>
+    <tr><td>Went live on</td><td>&nbsp;</td></tr>
+  </table>
+  <p class="small muted" style="margin-top:10pt">Meta's limits, screens and document rules change often; this reflects them as of December 2026. The 250 starting limit and the Udyam and quality routes come partly from Meta partners' documentation. Confirm them in WhatsApp Manager for each business.</p>
+</section>
+
+</body>
+</html>

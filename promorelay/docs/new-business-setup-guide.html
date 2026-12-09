@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PromoRelay: Connecting a New Business</title>
+<style>
+  @page {
+    size: A4;
+    margin: 16mm 16mm 18mm 16mm;
+    @bottom-left { content: "PromoRelay · New business setup guide"; font: 8pt Arial, sans-serif; color: #94a3b8; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt Arial, sans-serif; color: #94a3b8; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 10pt; line-height: 1.45; color: #1e293b; margin: 0; }
+  h1 { font-size: 22pt; line-height: 1.15; margin: 0 0 4pt; color: #0f172a; letter-spacing: -0.3pt; }
+  h2 { break-after: avoid; font-size: 14pt; margin: 0 0 6pt; color: #0f766e; padding-bottom: 4pt; border-bottom: 1.5pt solid #99f6e4; }
+  h3 { break-after: avoid; font-size: 10.5pt; margin: 0 0 3pt; color: #0f172a; }
+  p { margin: 0 0 6pt; }
+  ul, ol { margin: 0 0 6pt; padding-left: 16pt; }
+  li { margin-bottom: 2pt; }
+  code, .mono { font-family: Menlo, "SF Mono", Consolas, monospace; font-size: 8.6pt; background: #f1f5f9; border: 0.5pt solid #e2e8f0; border-radius: 3pt; padding: 0 3pt; white-space: nowrap; }
+  pre { font-family: Menlo, "SF Mono", Consolas, monospace; font-size: 8.4pt; background: #0f172a; color: #e2e8f0; border-radius: 5pt; padding: 7pt 9pt; margin: 4pt 0 6pt; white-space: pre; overflow: hidden; break-inside: avoid; }
+  .path { font-weight: 600; color: #0f172a; }
+  .muted { color: #64748b; }
+  .small { font-size: 8.8pt; }
+
+  .cover { border-bottom: 2pt solid #0f766e; padding-bottom: 10pt; margin-bottom: 12pt; }
+  .eyebrow { font-size: 8.5pt; text-transform: uppercase; letter-spacing: 1.2pt; color: #0f766e; font-weight: 700; margin-bottom: 6pt; }
+  .lead { font-size: 11pt; color: #334155; margin: 6pt 0 0; }
+
+  section { margin-bottom: 16pt; }
+  section > h2 + p { break-before: avoid; }
+  .page-break { break-before: page; }
+
+  .step { display: flex; gap: 9pt; margin: 0 0 9pt; break-inside: avoid; }
+  .num { flex: 0 0 auto; width: 22pt; height: 22pt; border-radius: 11pt; background: #0f766e; color: #fff; font-weight: 700; font-size: 8.8pt; display: flex; align-items: center; justify-content: center; margin-top: 1pt; }
+  .body { flex: 1; min-width: 0; }
+
+  .box { border-radius: 5pt; padding: 6pt 9pt; margin: 5pt 0 7pt; break-inside: avoid; font-size: 9.4pt; }
+  .box p:last-child, .box ul:last-child { margin-bottom: 0; }
+  .check { background: #ecfdf5; border-left: 3pt solid #059669; }
+  .check .label { color: #047857; }
+  .warn { background: #fffbeb; border-left: 3pt solid #d97706; }
+  .warn .label { color: #b45309; }
+  .info { background: #f0f9ff; border-left: 3pt solid #0284c7; }
+  .info .label { color: #0369a1; }
+  .label { font-weight: 700; font-size: 8pt; text-transform: uppercase; letter-spacing: 0.8pt; display: block; margin-bottom: 2pt; }
+
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 8pt; font-size: 9pt; }
+  th { text-align: left; background: #f1f5f9; color: #334155; font-weight: 700; padding: 4pt 6pt; border: 0.5pt solid #cbd5e1; }
+  td { padding: 4pt 6pt; border: 0.5pt solid #cbd5e1; vertical-align: top; }
+  tr { break-inside: avoid; }
+  .tick { width: 14pt; text-align: center; color: #94a3b8; font-size: 10pt; }
+  .write td { padding-top: 7pt; padding-bottom: 7pt; }
+  .write td:last-child { width: 45%; }
+
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5pt; margin: 6pt 0 10pt; }
+  .flow div { border: 0.8pt solid #99f6e4; background: #f0fdfa; border-radius: 5pt; padding: 5pt 7pt; font-size: 8.8pt; break-inside: avoid; }
+  .flow b { color: #0f766e; display: block; font-size: 8pt; }
+  .where { font-size: 8pt; color: #64748b; display: block; margin-top: 1pt; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="eyebrow">PromoRelay · Operator guide · December 2026</div>
+  <h1>Connecting a new business to PromoRelay</h1>
+  <p class="lead">Step by step: set up the client's WhatsApp Business account in Meta, connect it to PromoRelay as a new organization, and check that every part works before the first real campaign.</p>
+</div>
+
+<section>
+  <h2>How this guide works</h2>
+  <p>Each business you send for gets its own Meta Business portfolio, its own Meta app, its own WhatsApp number and its own organization in PromoRelay. Messages then go out under that business's name and number, and its replies, opt-outs and daily limit stay separate from your other organizations.</p>
+  <p>Work through the stages in order. Every stage ends with a <b>Check</b>: what you should see before moving on. Stage 11 is the full end-to-end test. Appendix A is a record sheet to fill in for each client, and Appendix B is a one-page checklist.</p>
+  <div class="flow">
+    <div><b>Stage 1</b>Collect details from the client</div>
+    <div><b>Stage 2</b>Client's Meta Business portfolio</div>
+    <div><b>Stage 3</b>Meta app and WhatsApp account</div>
+    <div><b>Stage 4</b>Add and register the number</div>
+    <div><b>Stage 5</b>Payment method</div>
+    <div><b>Stage 6</b>Message templates</div>
+    <div><b>Stage 7</b>Token, app secret and IDs</div>
+    <div><b>Stage 8</b>Create the organization in PromoRelay</div>
+    <div><b>Stage 9</b>Webhook</div>
+    <div><b>Stage 10</b>Privacy URL and publish the app</div>
+    <div><b>Stage 11</b>End-to-end verification</div>
+    <div><b>Stage 12</b>After go-live</div>
+  </div>
+  <table>
+    <thead><tr><th>Time needed</th><th>Waiting on Meta</th></tr></thead>
+    <tr><td>About 1–2 hours of your work, spread over Stages 2–11.</td><td>Display name review (usually within a day or two), template review (usually minutes, sometimes up to 24 hours) and, later, business verification (usually a few working days).</td></tr>
+  </table>
+  <div class="box info"><span class="label">Where things are in Meta</span>
+    <p><b>business.facebook.com</b> is the client's Business portfolio: people, system users, payment, verification. <b>WhatsApp Manager</b> (open it from the portfolio's menu) holds phone numbers, templates, limits and billing. <b>developers.facebook.com</b> holds the Meta app: IDs, webhooks, app secret, publishing. Meta moves menus often. If a path in this guide doesn't match, search the page for the setting's name.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Stage 1 · Collect details from the client</h2>
+  <p>Ask for these before you start. Having them ready avoids stopping halfway through Meta's forms.</p>
+  <table>
+    <thead><tr><th>What</th><th>Why it's needed</th></tr></thead>
+    <tr><td>Legal business name and address, exactly as on their registration documents</td><td>Business portfolio, business verification (the name and address must match the documents)</td></tr>
+    <tr><td>One registration document, e.g. GST certificate, Certificate of Incorporation, business PAN, Udyam or shop establishment certificate</td><td>Business verification (Stage 12)</td></tr>
+    <tr><td>Business website and an email address at that website's domain</td><td>Business info, verification, the privacy page contact</td></tr>
+    <tr><td>The phone number to use for WhatsApp, and someone who can receive an SMS or call on it during setup</td><td>Number verification code (Stage 4)</td></tr>
+    <tr><td>Display name (the business name customers will see), category, short description, a square logo</td><td>WhatsApp profile (Stage 4)</td></tr>
+    <tr><td>A payment card in the business's name, enabled for online and international payments</td><td>Meta charges per delivered marketing message (Stage 5)</td></tr>
+    <tr><td>The business owner's Facebook account (they create the portfolio and add you)</td><td>Stage 2</td></tr>
+    <tr><td>Confirmation that their customer lists contain only people who agreed to get WhatsApp messages from them</td><td>Meta's rules; low-quality lists lower limits and pause templates</td></tr>
+  </table>
+  <div class="box warn"><span class="label">The phone number</span>
+    <ul>
+      <li>Best: a number that is <b>not</b> registered on WhatsApp at all.</li>
+      <li>A number in use on the <b>personal WhatsApp app</b> can't be used as it is. Its WhatsApp account must be deleted first (WhatsApp → Settings → Account → Delete account), and its chat history is lost.</li>
+      <li>A number on the <b>WhatsApp Business app</b> can be moved to the platform through Meta's partner signup flow, which PromoRelay doesn't offer yet. For the manual setup in this guide, treat it like a personal number: delete that account first, or use a new number.</li>
+      <li>After setup, the number can't be used in the WhatsApp phone app. Messages are sent and replies are read through PromoRelay.</li>
+    </ul>
+  </div>
+  <p><b>You need:</b> your own Facebook account with access to developers.facebook.com, your PromoRelay login, and a password manager to store the token, app secret and PIN for each client.</p>
+</section>
+
+<section>
+  <h2>Stage 2 · The client's Meta Business portfolio</h2>
+  <p>The portfolio belongs to the client: it holds their verification, their billing and their WhatsApp account. You get admin access to it.</p>
+  <div class="step"><div class="num">2.1</div><div class="body">
+    <h3>Client creates the portfolio (or uses an existing one)</h3>
+    <p>The client goes to <span class="path">business.facebook.com</span> and creates a business portfolio with the business name, their name and the business email. If they already run Facebook or Instagram ads, they probably have one: use it.</p>
+  </div></div>
+  <div class="step"><div class="num">2.2</div><div class="body">
+    <h3>Fill in the business details</h3>
+    <p><span class="path">Settings → Business info</span>: legal name, address, phone, website, exactly as on their documents. If Meta asks for a tax ID or GST number, add it here.</p>
+  </div></div>
+  <div class="step"><div class="num">2.3</div><div class="body">
+    <h3>Client adds you as an admin</h3>
+    <p><span class="path">Settings → Users → People → Invite people</span> → your email → <b>Full control</b>. Accept the invitation from your email.</p>
+  </div></div>
+  <div class="box check"><span class="label">Check</span>
+    <p>In business.facebook.com, the portfolio switcher (top left) lists the client's business, and you can open its <b>Settings</b> and see yourself under People with full control.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Stage 3 · Meta app and WhatsApp Business account</h2>
+  <div class="step"><div class="num">3.1</div><div class="body">
+    <h3>Create the app inside the client's portfolio</h3>
+    <p><span class="path">developers.facebook.com → My Apps → Create app</span>.</p>
+    <ul>
+      <li>App name: something clear, e.g. <i>&lt;Client&gt; PromoRelay</i>. Contact email: yours.</li>
+      <li>Use case: the WhatsApp one (<i>Connect with customers through WhatsApp</i>).</li>
+      <li>Business portfolio: <b>the client's portfolio</b>, not yours. This decides who owns the WhatsApp account.</li>
+    </ul>
+  </div></div>
+  <div class="step"><div class="num">3.2</div><div class="body">
+    <h3>Open the WhatsApp setup</h3>
+    <p>In the app: <span class="path">Use cases → Customize</span> (on the WhatsApp use case). If Meta asks which WhatsApp Business account to use, create a new one under the client's portfolio. Meta also adds a free test number.</p>
+  </div></div>
+  <div class="box check"><span class="label">Check</span>
+    <p><b>Step 1. Try it out</b> shows a <b>Messaging account ID</b> (this is the WhatsApp Business Account ID) and a test number. In business.facebook.com → client's portfolio → <b>WhatsApp accounts</b>, the new account is listed.</p>
+  </div>
+
+  <h2 style="margin-top:12pt">Stage 4 · Add and register the client's number</h2>
+  <div class="step"><div class="num">4.1</div><div class="body">
+    <h3>Add the phone number</h3>
+    <p>In the app: <span class="path">Use cases → Customize → Step 2. Production setup → Add phone number</span>. You can also use <span class="path">WhatsApp Manager → Account tools → Phone numbers → Add phone number</span>. Enter the display name, category and description, then the number. Choose SMS or voice call and type the code the client reads out to you.</p>
+  </div></div>
+  <div class="step"><div class="num">4.2</div><div class="body">
+    <h3>Register the number</h3>
+    <p>Still in Step 2, finish the <b>Register</b> step for the new number. If Meta asks for a 6-digit two-step verification PIN, choose one and save it in your password manager under the client's name. You need it if the number is ever moved or re-registered. Meta is phasing this PIN out for some numbers. If you aren't asked, skip it.</p>
+  </div></div>
+  <div class="step"><div class="num">4.3</div><div class="body">
+    <h3>Wait for the display name review</h3>
+    <p><span class="path">WhatsApp Manager → Phone numbers</span> shows the name status. If it's rejected, edit the name to match the business's real name and website, and resubmit. Don't go live until it shows <b>Approved</b>.</p>
+  </div></div>
+  <div class="step"><div class="num">4.4</div><div class="body">
+    <h3>Fill in the WhatsApp profile</h3>
+    <p>WhatsApp Manager → Phone numbers → the number's settings → <b>Profile</b>: logo, description, address, email, website. Customers see this when they tap the business name.</p>
+  </div></div>
+  <div class="box check"><span class="label">Check</span>
+    <p>WhatsApp Manager → Phone numbers: the number shows <b>Connected</b>, the display name <b>Approved</b>, and a quality rating and messaging limit appear. Note the messaging limit: it's the daily limit you enter in PromoRelay (Stage 8).</p>
+  </div>
+</section>
+
+<section>
+  <h2>Stage 5 · Payment method</h2>
+  <div class="step"><div class="num">5.1</div><div class="body">
+    <h3>Add the client's card to their WhatsApp account</h3>
+    <p>In WhatsApp Manager, open the payment settings (<span class="path">Overview</span> or <span class="path">Settings → Payment methods</span>) and choose <b>Add payment method</b>. Use the client's card. Meta may place a small temporary charge to check it.</p>
+  </div></div>
+  <div class="box warn"><span class="label">Why it matters</span>
+    <p>Without a valid payment method, marketing templates fail with error <b>131042</b>, and Meta can block other business messages too. A known problem: the card is saved to the portfolio but isn't linked to the WhatsApp account, and WhatsApp Manager shows "Missing valid payment method". Open the WhatsApp account's payment settings and select the card there. If it still won't link, open a Meta Direct Support ticket (topic <i>Dev: Billing, Credit &amp; Pricing</i>).</p>
+  </div>
+  <div class="box check"><span class="label">Check</span>
+    <p>The card is listed for <b>this WhatsApp account</b>, and WhatsApp Manager shows no payment warning.</p>
+  </div>
+
+  <h2 style="margin-top:12pt">Stage 6 · Message templates</h2>
+  <p>Every campaign uses an approved template from the client's own account. PromoRelay reads them automatically; you create them in WhatsApp Manager.</p>
+  <div class="step"><div class="num">6.1</div><div class="body">
+    <h3>Create a template</h3>
+    <p><span class="path">WhatsApp Manager → Message templates → Create template</span>.</p>
+    <ul>
+      <li>Category: <b>Marketing</b> for offers and announcements. Name: lowercase with underscores, e.g. <code>sunrise_offer_dec</code>. Language: as written.</li>
+      <li>Header: text, or an image (you upload the actual image in PromoRelay for each campaign).</li>
+      <li>Body with variables, either named (<code>{{customer_name}}</code>) or numbered (<code>{{1}}</code>), with a sample value for each.</li>
+      <li>Add a way to stop: a footer like "Reply STOP to unsubscribe" or Meta's marketing opt-out button. PromoRelay adds anyone who replies STOP or taps the button to the opt-out list.</li>
+    </ul>
+    <p class="small muted">Tip: name the variables like the client's spreadsheet columns (customer_name ↔ "Customer Name") and PromoRelay maps them for you.</p>
+  </div></div>
+  <div class="step"><div class="num">6.2</div><div class="body">
+    <h3>Wait for approval</h3>
+    <p>Usually minutes, sometimes up to 24 hours. If it's rejected, the reason is shown on the template. Fix it and resubmit.</p>
+  </div></div>
+  <div class="box check"><span class="label">Check</span>
+    <p>The template's status is <b>Active</b> (approved).</p>
+  </div>
+</section>
+
+<section>
+  <h2>Stage 7 · Permanent token, app secret and IDs</h2>
+  <p>PromoRelay needs four values for each organization. Collect them now, store the token and secret in your password manager, and write the IDs on the record sheet (Appendix A).</p>
+  <div class="step"><div class="num">7.1</div><div class="body">
+    <h3>Create a system user</h3>
+    <p>business.facebook.com → client's portfolio → <span class="path">Settings → Users → System users → Add</span>. Name: <i>promorelay</i>. Role: <b>Admin</b>.</p>
+  </div></div>
+  <div class="step"><div class="num">7.2</div><div class="body">
+    <h3>Give it the app and the WhatsApp account</h3>
+    <p>On the system user: <b>Assign assets</b>. Under Apps, choose the app from Stage 3 with <b>full control</b>. Under WhatsApp accounts, choose the client's WhatsApp account with <b>full control</b>.</p>
+  </div></div>
+  <div class="step"><div class="num">7.3</div><div class="body">
+    <h3>Generate the token</h3>
+    <p><b>Generate token</b> → select the app → expiry <b>Never</b> → tick <code>whatsapp_business_messaging</code> and <code>whatsapp_business_management</code> → Generate. Copy it straight into your password manager: Meta shows it only once.</p>
+  </div></div>
+  <div class="box warn"><span class="label">Keep the token secret</span>
+    <p>Anyone with the token can send messages as the client. Never send it by chat, email or WhatsApp, and never paste it into a document. If it leaks: System users → the user → <b>Revoke tokens</b>, generate a new one, and paste the new one in PromoRelay (Stage 12).</p>
+  </div>
+  <div class="step"><div class="num">7.4</div><div class="body">
+    <h3>Copy the app secret</h3>
+    <p>developers.facebook.com → the app → <span class="path">App settings → Basic → App secret → Show</span> (Meta asks for your password). It must be <b>this app's</b> secret: PromoRelay uses it to check that webhooks really come from this client's app.</p>
+  </div></div>
+  <div class="step"><div class="num">7.5</div><div class="body">
+    <h3>Copy the two IDs</h3>
+    <p>The app → <span class="path">Use cases → Customize → Step 1. Try it out</span>. In the <b>From</b> list choose the client's <b>real number</b> (not the test number), then copy:</p>
+    <ul>
+      <li><b>Phone Number ID</b>: a long number, not the phone number itself.</li>
+      <li><b>Messaging account ID</b>: the WhatsApp Business Account ID.</li>
+    </ul>
+  </div></div>
+  <div class="box info"><span class="label">Optional terminal check</span>
+    <p>On your Mac, this proves the token can read the number without the token appearing on screen:</p>
+<pre>read -s TOKEN          # paste the token, press Enter (nothing is shown)
+ID=PHONE_NUMBER_ID     # replace with the real Phone Number ID
+curl -s -H "Authorization: Bearer $TOKEN" \
+  "https://graph.facebook.com/v25.0/$ID?fields=verified_name,display_phone_number"
+unset TOKEN</pre>
+    <p>Expected: the client's number and name. PromoRelay runs the same check in Stage 8, so you can skip this.</p>
+  </div>
+  <div class="box check"><span class="label">Check</span>
+    <p>You have all four: WhatsApp Business Account ID, Phone Number ID (of the real number), token (in the password manager), app secret (in the password manager).</p>
+  </div>
+</section>
+
+<section>
+  <h2>Stage 8 · Create the organization in PromoRelay</h2>
+  <div class="step"><div class="num">8.1</div><div class="body">
+    <h3>Open the form</h3>
+    <p>Go to <b>https://promorelay.onrender.com</b> and sign in. On the free plan the first load can take about a minute. Open the organization menu at the top of the sidebar → <b>+ Create organization</b>.</p>
+  </div></div>
+  <div class="step"><div class="num">8.2</div><div class="body">
+    <h3>Fill it in</h3>
+    <table>
+      <thead><tr><th>Field</th><th>What to enter</th></tr></thead>
+      <tr><td>Name</td><td>The client's name as you want it in PromoRelay. It also sets the address, e.g. <code>/o/sunrise-diagnostics</code>, which never changes.</td></tr>
+      <tr><td>Daily limit</td><td>The messaging limit from WhatsApp Manager (Stage 4). Use 250 if unsure.</td></tr>
+      <tr><td>WhatsApp Business Account ID, Phone number ID</td><td>From Stage 7.5.</td></tr>
+      <tr><td>Access token, App secret</td><td>Paste from your password manager (Stages 7.3 and 7.4).</td></tr>
+      <tr><td>Business name, Contact email</td><td>Shown on the client's privacy page (Stage 10).</td></tr>
+    </table>
+  </div></div>
+  <div class="step"><div class="num">8.3</div><div class="body">
+    <h3>Check connection</h3>
+    <p>Click <b>Check connection</b>. You should see three green ticks: the client's name and number, the number of approved templates, and "App secret matches the token's Meta app". A red line or an error message tells you which value is wrong (see Troubleshooting, after Stage 12).</p>
+  </div></div>
+  <div class="step"><div class="num">8.4</div><div class="body">
+    <h3>Create</h3>
+    <p>Click <b>Create organization</b>. The next page says "&lt;Client&gt; is connected" and lists the remaining Meta steps with copy buttons. Under <b>Link the app to the WhatsApp account</b> it should say <b>Linked</b>. If not, click <b>Try again</b>.</p>
+  </div></div>
+  <div class="box check"><span class="label">Check</span>
+    <p>The organization appears in the sidebar menu. Its <b>Dashboard</b> shows the client's name and number under <b>Sending number</b>, with its quality rating. The people-messaged bar shows your daily limit.</p>
+  </div>
+
+  <h2 style="margin-top:12pt">Stage 9 · Webhook: replies, delivery updates and STOP</h2>
+  <p>Every organization uses the same webhook address and verify token. Both are shown on the organization's <b>Settings</b> page in PromoRelay.</p>
+  <div class="step"><div class="num">9.1</div><div class="body">
+    <h3>Wake PromoRelay first</h3>
+    <p>Open PromoRelay in your browser so it's awake. Meta gives up if the server takes too long to answer.</p>
+  </div></div>
+  <div class="step"><div class="num">9.2</div><div class="body">
+    <h3>Enter the webhook in the client's app</h3>
+    <p>The app → <span class="path">Use cases → Customize → Step 2. Production setup → Configure Webhooks</span>:</p>
+    <ul>
+      <li>Callback URL: <code>https://promorelay.onrender.com/webhooks/whatsapp</code></li>
+      <li>Verify token: PromoRelay → the organization → <b>Settings</b> → Verify token → <b>Copy</b>.</li>
+    </ul>
+    <p>Click <b>Verify and save</b>.</p>
+  </div></div>
+  <div class="step"><div class="num">9.3</div><div class="body">
+    <h3>Subscribe to the two fields</h3>
+    <p>In the webhook fields list, subscribe to <code>messages</code> and <code>message_template_status_update</code>.</p>
+  </div></div>
+  <div class="box check"><span class="label">Check</span>
+    <p>Verify and save completes without an error, and both fields show as subscribed.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Stage 10 · Privacy policy URL and publish the app</h2>
+  <p>Until the app is published, Meta sends only dashboard test events: real replies and delivery updates never reach PromoRelay.</p>
+  <div class="step"><div class="num">10.1</div><div class="body">
+    <h3>Set the privacy policy URL</h3>
+    <p>Copy the <b>Privacy policy URL</b> from the organization's Settings page in PromoRelay, e.g. <code>https://promorelay.onrender.com/privacy/sunrise-diagnostics</code>. Then in the app: <span class="path">App settings → Basic → Privacy Policy URL</span> → paste → <b>Save changes</b>. Fill in anything else Meta marks as required there (for example category or app icon).</p>
+  </div></div>
+  <div class="step"><div class="num">10.2</div><div class="body">
+    <h3>Publish</h3>
+    <p>In the app's left menu: <b>Publish</b> → publish the app.</p>
+  </div></div>
+  <div class="box check"><span class="label">Check</span>
+    <p>The app shows as <b>Published</b>. Opening the privacy URL in a browser shows a page with the client's business name and contact email.</p>
+  </div>
+
+  <h2 style="margin-top:12pt">Stage 11 · End-to-end verification</h2>
+  <p>Do every check, in order, before the client's first real campaign. Use your own phone, plus a few colleagues for step 7.</p>
+  <table>
+    <thead><tr><th class="tick">✓</th><th style="width:34%">Do this in PromoRelay (this organization)</th><th>Expected result</th></tr></thead>
+    <tr><td class="tick">☐</td><td>1. Open <b>Dashboard</b></td><td>Sending number shows the client's approved name, number and quality rating.</td></tr>
+    <tr><td class="tick">☐</td><td>2. <b>Settings → Check now</b></td><td>Three green ticks. Under "Link the app", it says Linked.</td></tr>
+    <tr><td class="tick">☐</td><td>3. <b>New campaign</b>, upload a small list, go to the template step</td><td>Only the client's own approved templates are listed.</td></tr>
+    <tr><td class="tick">☐</td><td>4. On the review step, <b>Send test</b> to your own number</td><td>The message arrives on your phone from the client's name and number, with the right text and image.</td></tr>
+    <tr><td class="tick">☐</td><td>5. Reply "hello" to that message from your phone</td><td>It appears under <b>Replies</b> within a few seconds. This proves the webhook, the app secret and publishing all work.</td></tr>
+    <tr><td class="tick">☐</td><td>6. Reply "STOP"</td><td>Your number appears under <b>Opt-outs</b> (source: reply). Then reply "START", or remove it on the Opt-outs page.</td></tr>
+    <tr><td class="tick">☐</td><td>7. Launch a pilot campaign to 3–5 internal numbers</td><td>On the campaign page messages move from Accepted to Sent, Delivered and Read within minutes; no failures.</td></tr>
+    <tr><td class="tick">☐</td><td>8. Switch to another organization in the sidebar</td><td>None of this client's campaigns, replies or opt-outs appear there.</td></tr>
+    <tr><td class="tick">☐</td><td>9. Compare <b>Settings → Daily limit</b> with WhatsApp Manager</td><td>They match.</td></tr>
+  </table>
+  <div class="box warn"><span class="label">If step 5 fails</span>
+    <p>The test arrived but the reply didn't show up. In order, check: the app is published (Stage 10); both webhook fields are subscribed (Stage 9.3); Settings → <b>Link again</b>; the saved app secret is this app's secret (paste it again in Settings). In Render's logs, <code>401</code> responses on <code>/webhooks/whatsapp</code> mean the app secret is wrong.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Stage 12 · After go-live</h2>
+  <div class="step"><div class="num">12.1</div><div class="body">
+    <h3>Business verification</h3>
+    <p>business.facebook.com → client's portfolio → <span class="path">Security Center</span> (or Business info) → <b>Start verification</b>. Upload one registration document. The name and address must match the portfolio exactly. You may be asked to verify the website domain first. It usually takes a few working days, and it lets the portfolio grow past the starting messaging limit.</p>
+  </div></div>
+  <div class="step"><div class="num">12.2</div><div class="body">
+    <h3>Keep the daily limit in step</h3>
+    <p>Since October 2025 Meta sets one messaging limit per business portfolio, shared by all its numbers. Check <span class="path">WhatsApp Manager → Account tools → Messaging limits</span> from time to time. When it rises, change <b>Daily limit</b> in the organization's Settings. Campaigns larger than the limit don't fail: the rest send automatically as the 24-hour window frees up.</p>
+  </div></div>
+  <div class="step"><div class="num">12.3</div><div class="body">
+    <h3>Protect quality</h3>
+    <p>Send only to customers who agreed to hear from the business. Watch the quality rating on the Dashboard. If many people block or report messages, Meta lowers the limit or pauses the template. PromoRelay then pauses the campaign and shows the reason.</p>
+  </div></div>
+  <div class="step"><div class="num">12.4</div><div class="body">
+    <h3>Changing credentials later</h3>
+    <p>New token: paste it in the organization's <b>Settings</b> and leave the app secret blank (blank keeps the saved one). Then <b>Resume</b> any paused campaign. Never change <code>SESSION_SECRET</code> on Render: it also encrypts the saved tokens.</p>
+  </div></div>
+
+</section>
+
+<section>
+  <h2>Troubleshooting</h2>
+  <table>
+    <thead><tr><th style="width:36%">What you see</th><th>What to do</th></tr></thead>
+    <tr><td>"Meta didn't accept the phone number ID with this token"</td><td>The Phone Number ID is the test number's or mistyped, or the system user wasn't given the WhatsApp account (7.2), or the token was revoked.</td></tr>
+    <tr><td>"Meta didn't accept the WhatsApp Business Account ID"</td><td>Copy the Messaging account ID again (7.5), and check the system user has the WhatsApp account with full control (7.2).</td></tr>
+    <tr><td>"That phone number isn't in that WhatsApp Business Account"</td><td>The two IDs come from different accounts. Copy both from the same Step 1 page, with the real number selected.</td></tr>
+    <tr><td>Red line: app secret doesn't match</td><td>The secret is from another app. Copy it from this app's App settings → Basic.</td></tr>
+    <tr><td>"… already uses this WhatsApp Business Account"</td><td>This account is already an organization in PromoRelay: open that one.</td></tr>
+    <tr><td>Webhook "Verify and save" fails</td><td>Open PromoRelay to wake it and try again; copy the verify token again (no spaces).</td></tr>
+    <tr><td>Error 131030</td><td>You're still sending from the test number. Use the real number's Phone Number ID.</td></tr>
+    <tr><td>Error 131042</td><td>Payment problem: Stage 5.</td></tr>
+    <tr><td>Error 190 (campaign paused)</td><td>Token expired or revoked: generate a new one (7.3), paste it in Settings, then Resume.</td></tr>
+    <tr><td>Error 132001</td><td>Template not approved, or its language doesn't match. Check it in WhatsApp Manager.</td></tr>
+    <tr><td>Error 131049</td><td>Meta limited marketing messages to that person. Try them again in a few days.</td></tr>
+    <tr><td>Error 131026</td><td>That number can't receive the message (not on WhatsApp, or an old app). Nothing to do.</td></tr>
+    <tr><td>Campaign "waiting for the daily limit"</td><td>Normal: it continues on its own. Raise the limit in Settings if Meta's limit is higher.</td></tr>
+    <tr><td>"Token needs re-entering" on an organization</td><td>The server can't read the saved token (SESSION_SECRET changed). Paste both the token and the app secret in Settings.</td></tr>
+  </table>
+</section>
+
+<section class="page-break">
+  <h2>Appendix A · Client record sheet</h2>
+  <p>Fill one in per client and keep it with your records. <b>Never write the token, app secret or PIN here</b>: only where they're stored.</p>
+  <table class="write">
+    <thead><tr><th>Item</th><th>Value</th></tr></thead>
+    <tr><td>Client / organization name</td><td>&nbsp;</td></tr>
+    <tr><td>PromoRelay address (<code>/o/…</code>)</td><td>&nbsp;</td></tr>
+    <tr><td>Client contact (name, phone, email)</td><td>&nbsp;</td></tr>
+    <tr><td>Business portfolio name and ID</td><td>&nbsp;</td></tr>
+    <tr><td>Meta app name and App ID</td><td>&nbsp;</td></tr>
+    <tr><td>WhatsApp Business Account ID (Messaging account ID)</td><td>&nbsp;</td></tr>
+    <tr><td>WhatsApp number</td><td>&nbsp;</td></tr>
+    <tr><td>Phone Number ID</td><td>&nbsp;</td></tr>
+    <tr><td>Display name, approved on (date)</td><td>&nbsp;</td></tr>
+    <tr><td>Two-step PIN stored in (password manager entry)</td><td>&nbsp;</td></tr>
+    <tr><td>System user name</td><td>&nbsp;</td></tr>
+    <tr><td>Token stored in (password manager entry), created on</td><td>&nbsp;</td></tr>
+    <tr><td>App secret stored in (password manager entry)</td><td>&nbsp;</td></tr>
+    <tr><td>Payment method added on</td><td>&nbsp;</td></tr>
+    <tr><td>Privacy URL</td><td>&nbsp;</td></tr>
+    <tr><td>App published on</td><td>&nbsp;</td></tr>
+    <tr><td>End-to-end verification passed on (Stage 11)</td><td>&nbsp;</td></tr>
+    <tr><td>Business verification: submitted / approved on</td><td>&nbsp;</td></tr>
+    <tr><td>Meta messaging limit / PromoRelay daily limit</td><td>&nbsp;</td></tr>
+    <tr><td>Approved templates</td><td>&nbsp;<br>&nbsp;</td></tr>
+  </table>
+</section>
+
+<section class="page-break">
+  <h2>Appendix B · One-page checklist</h2>
+  <table>
+    <thead><tr><th class="tick">✓</th><th style="width:30%">Stage</th><th>Done when</th></tr></thead>
+    <tr><td class="tick">☐</td><td>1 · Client details</td><td>Legal name and address, document, website, number, display name, logo, card, consent confirmed</td></tr>
+    <tr><td class="tick">☐</td><td>2 · Business portfolio</td><td>You have full control of the client's portfolio; business info filled in</td></tr>
+    <tr><td class="tick">☐</td><td>3 · Meta app</td><td>App created in the client's portfolio; WhatsApp account listed</td></tr>
+    <tr><td class="tick">☐</td><td>4 · Number</td><td>Connected, display name Approved, profile filled in, PIN saved (if asked)</td></tr>
+    <tr><td class="tick">☐</td><td>5 · Payment</td><td>Card linked to the WhatsApp account; no payment warning</td></tr>
+    <tr><td class="tick">☐</td><td>6 · Templates</td><td>At least one template Active</td></tr>
+    <tr><td class="tick">☐</td><td>7 · Credentials</td><td>System user with app + WhatsApp account; token (never expires), app secret, both IDs collected</td></tr>
+    <tr><td class="tick">☐</td><td>8 · PromoRelay organization</td><td>Check connection: three green ticks; created; Linked; Dashboard shows the number</td></tr>
+    <tr><td class="tick">☐</td><td>9 · Webhook</td><td>Verified and saved; <code>messages</code> and <code>message_template_status_update</code> subscribed</td></tr>
+    <tr><td class="tick">☐</td><td>10 · Privacy and publish</td><td>Privacy URL saved; app Published; privacy page shows the client</td></tr>
+    <tr><td class="tick">☐</td><td>11 · Verification</td><td>Test received, reply shown, STOP opted out (then back in), pilot delivered, other organizations unaffected, limits match</td></tr>
+    <tr><td class="tick">☐</td><td>12 · After go-live</td><td>Business verification submitted; daily limit reviewed when Meta raises it</td></tr>
+  </table>
+  <p class="small muted" style="margin-top:10pt">Meta changes its screens and rules often. This guide reflects them as of December 2026. If a screen looks different, look for the setting by name, and check Meta's WhatsApp Business Platform documentation.</p>
+</section>
+
+</body>
+</html>
